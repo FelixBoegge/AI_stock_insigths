@@ -8,9 +8,11 @@ import TopNavbar from './components/TopNavbar';
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <div className="min-h-screen flex-1 w-full bg-gray-700">
-        <TopNavbar />
-        <main>
+      <div className="w-full">
+        <div className="fixed top-0 w-full z-50 bg-[#323130]">
+          <TopNavbar />
+        </div>
+        <main className="pt-16"> {/* Add padding to avoid content being hidden behind the navbar */}
           <App />
         </main>
       </div>

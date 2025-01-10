@@ -27,7 +27,7 @@ function App() {
             />
             <button
               type="submit"
-              className="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary-dark"
+              className="bg-primary text-white py-1 px-2 text-sm rounded-lg hover:bg-primary-dark w-32"
             >
               Get Insights
             </button>

@@ -34,7 +34,7 @@ function TopNavbar() {
   }, [userMenuOpen]);
 
   return (
-    <div className="sticky top-0 z-50 w-full bg-blackCurrant shadow-lg">
+    <div className="sticky top-0 z-50 w-full bg-blackCurrant shadow-lg text-white">
       <nav className="flex items-center justify-between px-6 py-4">
         <img src={FDM_logo} alt="Logo" className="h-8" />
 
@@ -42,27 +42,27 @@ function TopNavbar() {
           <div className="flex items-center">
             <ul className="hidden md:flex space-x-6">
               <li>
-                <Link to="/lms/consultantname/dashboard" className="text-coconutWhite hover:underline">
+                <Link to="/lms/consultantname/dashboard" className="hover:underline">
                   Dashboard
                 </Link>
               </li>
               <li>
-                <Link to="/lms/consultantname/profile" className="text-coconutWhite hover:underline">
+                <Link to="/lms/consultantname/profile" className="hover:underline">
                   Profile
                 </Link>
               </li>
               <li>
-                <Link to="/lms/consultantname/skills" className="text-coconutWhite hover:underline">
+                <Link to="/lms/consultantname/skills" className="hover:underline">
                   Skills
                 </Link>
               </li>
             </ul>
             <div ref={menuRef} className="relative">
-              <button onClick={toggleUserMenu}>
+              <button onClick={toggleUserMenu} className='pl-4'>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 448 512"
-                  className="h-8 w-8 text-coconutWhite"
+                  className="h-8 w-8 text-white"
                 >
                   <path
                     fill="#c5ff00"
@@ -73,15 +73,15 @@ function TopNavbar() {
 
               {userMenuOpen && (
                 <div className="absolute right-0 top-full mt-2 w-48 bg-coolGrey shadow-md rounded-md">
-                  <a href="/comingsoon" className="block px-4 py-2 hover:bg-gray-200">
+                  <a href="/comingsoon" className="block px-4 py-2 text-white hover:bg-gray-200">
                     Settings
                   </a>
-                  <a href="/comingsoon" className="block px-4 py-2 hover:bg-gray-200">
+                  <a href="/comingsoon" className="block px-4 py-2 text-white hover:bg-gray-200">
                     Technical Support
                   </a>
                   <button
                     onClick={handleLogout}
-                    className="w-full text-left px-4 py-2 hover:bg-gray-200"
+                    className="w-full text-left px-4 py-2 text-white hover:bg-gray-200"
                   >
                     Log Out
                   </button>
