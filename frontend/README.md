@@ -170,11 +170,14 @@ When creating new components:
 - Use shadcn/ui components wherever possible
 - Follow the established folder structure
 - Add TypeScript interfaces/types
+- Use camel casing for variable and function names (e.g., `myVariable`, `fetchData`)
+- Use kebab casing for file and folder names (e.g., `my-component.tsx`, `user-profile`)
 
 ### Styling
 
 - Use Tailwind CSS for styling
 - Extend the theme in tailwind.config.js if needed
+- For thememing we're using [shadcn's intuitve themeing system](https://ui.shadcn.com/docs/dark-mode/next). If you want to change there is a nice [helper](https://shadesigner.com/) to view the colours and change
 
 ### Form Handling
 
