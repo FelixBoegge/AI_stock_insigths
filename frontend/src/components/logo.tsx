@@ -6,7 +6,7 @@ export default function Logo() {
       <div className="text-4xl font-bold tracking-wider text-foreground">
         AISI
       </div>
-      <div className="h-1 w-full max-w-16 bg-gradient-to-r from-primary via-primary to-transparent" />
+      <div className="h-[3px] w-full max-w-[70px] rounded-full bg-gradient-to-r from-primary via-primary to-transparent" />
     </div>
   );
 }
