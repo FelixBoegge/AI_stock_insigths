@@ -207,7 +207,7 @@ const formSchema = z.object({
 1. Create a new branch from the frontend branch for each feature/fix:
 
 ```bash
-git checkout frontend
+git checkout front-end
 git pull
 git checkout -b feature/your-feature-name
 ```

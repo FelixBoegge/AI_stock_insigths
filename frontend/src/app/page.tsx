@@ -1,98 +1,80 @@
-import { Button } from "@/components/ui/button";
-import Image from "next/image";
+"use client";
+
+// Landing page, restricted chat with default prompts
+
+import {
+  Chat,
+  ChatContainer,
+  ChatForm,
+  ChatMessages,
+} from "@/components/ui/chat";
+import { MessageInput } from "@/components/ui/message-input";
+import { MessageList } from "@/components/ui/message-list";
+import { PromptSuggestions } from "@/components/ui/prompt-suggestions";
+
+import { useChat } from "@ai-sdk/react";
 
 export default function Home() {
+  const {
+    messages,
+    input,
+    handleInputChange,
+    handleSubmit,
+    stop,
+    data,
+    append,
+  } = useChat();
+  const lastMessage = messages.at(-1);
+  const isEmpty = messages.length === 0;
+  const isTyping = lastMessage?.role === "user";
+
   return (
-    <div className="grid min-h-screen grid-rows-[20px_1fr_20px] items-center justify-items-center gap-16 p-8 pb-20 font-[family-name:var(--font-geist-sans)] sm:p-20">
-      <main className="row-start-2 flex flex-col items-center gap-8 sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-center font-[family-name:var(--font-geist-mono)] text-sm sm:text-left">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="rounded bg-black/[.05] px-1 py-0.5 font-semibold dark:bg-white/[.06]">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+    <div className="min-h-dvh">
+      <div className="container mx-auto p-4 text-center">
+        <h1 className="mb-6 text-3xl font-bold">AISI Chat Demo</h1>
+        <p className="text-lg text-muted-foreground">
+          Click the chat button in the bottom right corner to start a
+          conversation.
+        </p>
+      </div>
 
-        <div className="flex flex-col items-center gap-4 sm:flex-row">
-          <Button>
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+      <ChatContainer className="mx-auto max-w-[600px]">
+        {isEmpty && (
+          <PromptSuggestions
+            label="Get started with some examples"
+            append={append}
+            suggestions={[
+              "What is the current stock price of Apple?",
+              "Tell me about the latest market trends.",
+              "How is Tesla performing today?",
+            ]}
+          />
+        )}
+
+        {!isEmpty ? (
+          <ChatMessages messages={messages}>
+            <MessageList messages={messages} isTyping={isTyping} />
+          </ChatMessages>
+        ) : null}
+
+        <ChatForm
+          className="mt-auto"
+          isPending={isTyping}
+          handleSubmit={handleSubmit}
+        >
+          {() => (
+            <MessageInput
+              value={input}
+              onChange={handleInputChange}
+              allowAttachments={false}
+              stop={stop}
+              isGenerating={isTyping}
             />
-            Deploy now
-          </Button>
+          )}
+        </ChatForm>
+      </ChatContainer>
 
-          <a
-            className="flex h-10 items-center justify-center rounded-full border border-solid border-black/[.08] px-4 text-sm transition-colors hover:border-transparent hover:bg-[#f2f2f2] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] sm:h-12 sm:min-w-44 sm:px-5 sm:text-base"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex flex-wrap items-center justify-center gap-6">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      {/* <FloatingChat /> */}
     </div>
   );
 }
