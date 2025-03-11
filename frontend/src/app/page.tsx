@@ -1,4 +1,7 @@
 "use client";
+
+// Landing page, restricted chat with default prompts
+
 import {
   Chat,
   ChatContainer,
@@ -7,6 +10,7 @@ import {
 } from "@/components/ui/chat";
 import { MessageInput } from "@/components/ui/message-input";
 import { MessageList } from "@/components/ui/message-list";
+import { PromptSuggestions } from "@/components/ui/prompt-suggestions";
 
 import { useChat } from "@ai-sdk/react";
 
@@ -35,6 +39,18 @@ export default function Home() {
       </div>
 
       <ChatContainer className="mx-auto max-w-[600px]">
+        {isEmpty && (
+          <PromptSuggestions
+            label="Get started with some examples"
+            append={append}
+            suggestions={[
+              "What is the current stock price of Apple?",
+              "Tell me about the latest market trends.",
+              "How is Tesla performing today?",
+            ]}
+          />
+        )}
+
         {!isEmpty ? (
           <ChatMessages messages={messages}>
             <MessageList messages={messages} isTyping={isTyping} />
