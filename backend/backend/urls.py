@@ -20,5 +20,5 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),  # Django Admin Panel
-    path('api/', include('backend.apps.urls')),  # Include URLs from the "aisi" app
+    path('api/', include('apps.urls')),  # Include URLs from the "aisi" app
 ]
