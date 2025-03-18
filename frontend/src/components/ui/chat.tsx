@@ -52,6 +52,7 @@ export function Chat({
   suggestions,
   className,
   onRateResponse,
+  
 }: ChatProps) {
   const lastMessage = messages.at(-1)
   const isEmpty = messages.length === 0
