@@ -10,5 +10,12 @@ urlpatterns = [
     # Company Preferences Endpoints
     path('v1/profiles/<uuid:profile_id>/company-preferences/', views.list_or_create_company_preferences, name='company-preferences-list-create'),
     path('v1/profiles/<uuid:profile_id>/company-preferences/<int:preference_id>/', views.update_or_delete_company_preference, name='company-preference-update-delete'),
+    
+    
+    # yfinance Endpoints
+    path('v1/companies/search/', views.search_companies, name='search-companies'),
+    path('v1/companies/<str:ticker>/', views.get_company_details, name='company-details'),
+    path('v1/companies/<str:ticker>/news/', views.get_company_news, name='company-news'),
+    path('v1/companies/<str:ticker>/historical/', views.get_historical_data, name='company-historical-data'),
 ]
 
