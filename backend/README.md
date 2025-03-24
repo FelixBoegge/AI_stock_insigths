@@ -32,11 +32,10 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
    cd aisi/
    ```
 
-2. Move to Repo/backend/backend
+2. Move to Repo/backend
 
 
    ```bash
-   cd backend
    cd backend
    ```
 
