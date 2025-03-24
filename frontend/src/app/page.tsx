@@ -1,101 +1,166 @@
-import Image from "next/image";
+"use client";
+
+// Landing page, restricted chat with default prompts
+
+import { ChatContainer, ChatForm, ChatMessages } from "@/components/ui/chat";
+import { MessageInput } from "@/components/ui/message-input";
+import { MessageList } from "@/components/ui/message-list";
+import { PromptSuggestions } from "@/components/ui/prompt-suggestions";
+import { Button } from "@/components/ui/button";
+import {
+  ArrowRight,
+  LineChart,
+  Lock,
+  MessageSquare,
+  MoveDown,
+} from "lucide-react";
+import Link from "next/link";
+
+import { useChat } from "@ai-sdk/react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export default function Home() {
-  return (
-    <div className="grid min-h-screen grid-rows-[20px_1fr_20px] items-center justify-items-center gap-16 p-8 pb-20 font-[family-name:var(--font-geist-sans)] sm:p-20">
-      <main className="row-start-2 flex flex-col items-center gap-8 sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-center font-[family-name:var(--font-geist-mono)] text-sm sm:text-left">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="rounded bg-black/[.05] px-1 py-0.5 font-semibold dark:bg-white/[.06]">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const { messages, input, handleInputChange, handleSubmit, stop, append } =
+    useChat({
+      // change to whatever backend endpoint for chat is
+      api: "http://localhost:8000/chat",
+      streamProtocol: "text",
+    });
+  const lastMessage = messages.at(-1);
+  const isEmpty = messages.length === 0;
+  const isTyping = lastMessage?.role === "user";
 
-        <div className="flex flex-col items-center gap-4 sm:flex-row">
-          <a
-            className="flex h-10 items-center justify-center gap-2 rounded-full border border-solid border-transparent bg-foreground px-4 text-sm text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] sm:h-12 sm:px-5 sm:text-base"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="flex h-10 items-center justify-center rounded-full border border-solid border-black/[.08] px-4 text-sm transition-colors hover:border-transparent hover:bg-[#f2f2f2] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] sm:h-12 sm:min-w-44 sm:px-5 sm:text-base"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  return (
+    <main className="min-h-dvh">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-background to-secondary/100 px-6 pb-16 pt-24 sm:pt-32">
+        <div className="bg-grid-white/10 absolute inset-0" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+        <div className="container relative mx-auto max-w-5xl">
+          <div className="text-center">
+            <h1 className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-6xl">
+              AI-Powered Stock Market Insights
+            </h1>
+            <p className="mt-6 text-lg leading-8 text-muted-foreground">
+              Make informed investment decisions with real-time AI analysis,
+              personalized insights, and market trends at your fingertips.
+            </p>
+            <div className="mt-10 flex items-center justify-center gap-x-6">
+              <Button asChild size="lg" className="group">
+                <Link href="/register" className="flex items-center gap-1">
+                  Get Started
+                  <ArrowRight className="ml-2 h-4 w-4 transition-all group-hover:translate-x-1" />
+                </Link>
+              </Button>
+              <Button variant="outline" size="lg" asChild>
+                <Link href="/about">Learn more</Link>
+              </Button>
+            </div>
+          </div>
+
+          {/* Features Grid */}
+          <div className="mx-auto mt-20 grid max-w-lg grid-cols-1 gap-8 sm:max-w-none sm:grid-cols-3">
+            <Card className="flex flex-col items-center text-center">
+              <CardHeader className="flex flex-col items-center">
+                <MessageSquare className="h-12 w-12 text-primary" />
+                <h3 className="mt-6 text-xl font-semibold">
+                  AI Chat Assistant
+                </h3>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">
+                  Get instant answers to your investment questions with our
+                  AI-powered chat assistant.
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="flex flex-col items-center text-center">
+              <CardHeader className="flex flex-col items-center">
+                <LineChart className="h-12 w-12 text-primary" />
+                <h3 className="mt-6 text-xl font-semibold">Market Analysis</h3>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">
+                  Real-time market trends and analysis to help you make informed
+                  decisions.
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="flex flex-col items-center text-center">
+              <CardHeader className="flex flex-col items-center">
+                <Lock className="h-12 w-12 text-primary" />
+                <h3 className="mt-6 text-xl font-semibold">Secure & Private</h3>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">
+                  Your data is encrypted and secure, ensuring your privacy at
+                  all times.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex flex-wrap items-center justify-center gap-6">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </section>
+
+      <MoveDown className="mx-auto size-10 animate-bounce" />
+
+      {/* Demo Chat Section */}
+      <section className="bg-background px-6 py-24">
+        <div className="container mx-auto max-w-2xl">
+          <Card>
+            <CardHeader>
+              <div className="text-center">
+                <h2 className="text-3xl font-bold tracking-tight">
+                  Try Our AI Assistant
+                </h2>
+                <p className="mt-4 text-lg text-muted-foreground">
+                  Ask questions about stocks, market trends, or investment
+                  strategies.
+                </p>
+              </div>
+            </CardHeader>
+
+            <CardContent>
+              <div className="mt-12">
+                <ChatContainer className="mx-auto max-w-[600px]">
+                  {isEmpty && (
+                    <PromptSuggestions
+                      append={append}
+                      suggestions={[
+                        "What is the current stock price of Apple?",
+                        "Tell me about the latest market trends.",
+                        "How is Tesla performing today?",
+                      ]}
+                    />
+                  )}
+
+                  {!isEmpty ? (
+                    <ChatMessages messages={messages}>
+                      <MessageList messages={messages} isTyping={isTyping} />
+                    </ChatMessages>
+                  ) : null}
+
+                  <ChatForm
+                    className="mt-10"
+                    isPending={isTyping}
+                    handleSubmit={handleSubmit}
+                  >
+                    {() => (
+                      <MessageInput
+                        value={input}
+                        onChange={handleInputChange}
+                        allowAttachments={false}
+                        stop={stop}
+                        isGenerating={isTyping}
+                      />
+                    )}
+                  </ChatForm>
+                </ChatContainer>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+    </main>
   );
 }
