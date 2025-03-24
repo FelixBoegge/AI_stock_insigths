@@ -56,3 +56,25 @@ class ProfileCompanyPreference(models.Model):
     
     def __str__(self):
         return f"{self.profile.profile_name} prefers {self.company.company_name}"
+    
+    
+class ChatSession(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="user_chat_sessions")
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="profile_chat_sessions")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f"{self.user.email} chat session"
+    
+    
+class ChatMessage(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    session = models.ForeignKey(User, on_delete=models.CASCADE, related_name="chat_sessions")
+    sender = models.CharField(max_length=30, blank=True)
+    content = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return f"{self.timestamp} {self.sender}: {self.content}"
