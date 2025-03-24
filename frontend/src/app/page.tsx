@@ -11,15 +11,11 @@ import { MessageList } from "@/components/ui/message-list";
 import { useChat } from "@ai-sdk/react";
 
 export default function Home() {
-  const {
-    messages,
-    input,
-    handleInputChange,
-    handleSubmit,
-    stop,
-    data,
-    append,
-  } = useChat();
+  const { messages, input, handleInputChange, handleSubmit, stop } = useChat({
+    // change to whatever backend endpoint for chat is
+    api: "http://localhost:8000/chat",
+    streamProtocol: "text",
+  });
   const lastMessage = messages.at(-1);
   const isEmpty = messages.length === 0;
   const isTyping = lastMessage?.role === "user";
