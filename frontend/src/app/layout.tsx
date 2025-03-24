@@ -30,7 +30,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Providers>
-          <div className="absolute right-5 top-5">
+          <div className="absolute right-5 top-5 z-50">
             <ModeToggle />
           </div>
           {children}
