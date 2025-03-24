@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from . import company_views
 
 urlpatterns = [
     path('chatbot/query/', views.chatbot_query, name='chatbot-query'),
@@ -13,9 +14,10 @@ urlpatterns = [
     
     
     # yfinance Endpoints
-    path('v1/companies/search/', views.search_companies, name='search-companies'),
-    path('v1/companies/<str:ticker>/', views.get_company_details, name='company-details'),
-    path('v1/companies/<str:ticker>/news/', views.get_company_news, name='company-news'),
-    path('v1/companies/<str:ticker>/historical/', views.get_historical_data, name='company-historical-data'),
+    path("v1/companies/", company_views.get_companies_list, name="company-list"),
+    path('v1/companies/search/', company_views.search_companies, name='search-companies'),
+    path('v1/companies/<str:ticker>/', company_views.get_company_details, name='company-details'),
+    path('v1/companies/<str:ticker>/news/', company_views.get_company_news, name='company-news'),
+    path('v1/companies/<str:ticker>/historical/', company_views.get_historical_data, name='company-historical-data'),
 ]
 

@@ -5,8 +5,6 @@ from django.shortcuts import get_object_or_404
 from .models import Profile, ProfileCompanyPreference
 from .serializers import ProfileSerializer, CompanyPreferenceSerializer
 
-import yfinance as yf
-
 @api_view(['POST'])
 def chatbot_query(request):
     """
@@ -85,48 +83,5 @@ def update_or_delete_company_preference(request, profile_id, preference_id):
     elif request.method == 'DELETE':
         preference.delete()
         return Response({"message": "Preference deleted"}, status=status.HTTP_204_NO_CONTENT)
-    
-    
-    
-# yfinance API integration  
-@api_view(['GET'])
-def search_companies(request):
-    query = request.GET.get('query', '')
-    if not query:
-        return Response({"error": "Query parameter is required"}, status=400)
-    
-    # Implement logic to search companies (e.g., using yfinance or other data sources)
-    results = []  # Replace with actual search logic
-    
-    return Response({"results": results})
-
-@api_view(['GET'])
-def get_company_details(request, ticker):
-    try:
-        stock = yf.Ticker(ticker)
-        data = stock.info
-        return Response(data)
-    except Exception as e:
-        return Response({"error": str(e)}, status=500)
-
-@api_view(['GET'])
-def get_company_news(request, ticker):
-    try:
-        stock = yf.Ticker(ticker)
-        news = stock.news
-        return Response(news)
-    except Exception as e:
-        return Response({"error": str(e)}, status=500)
-
-@api_view(['GET'])
-def get_historical_data(request, ticker):
-    try:
-        period = request.GET.get('period', '1mo')  # Default to 1 month
-        stock = yf.Ticker(ticker)
-        hist = stock.history(period=period)
-        return Response(hist.to_json())
-    except Exception as e:
-        return Response({"error": str(e)}, status=500)
-
     
     
