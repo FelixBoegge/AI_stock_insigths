@@ -21,7 +21,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     "django.contrib.admin",
     "rest_framework",  # Make sure Django REST framework is installed for API endpoints
-    'backend.apps',  # Your app should be included here, replace with actual app name if needed
+    'apps',  # Your app should be included here, replace with actual app name if needed
 ]
 
 MIDDLEWARE = [
@@ -39,7 +39,7 @@ ROOT_URLCONF = 'backend.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+        'DIRS': [], # [BASE_DIR / 'templates']
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
