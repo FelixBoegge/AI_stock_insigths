@@ -71,7 +71,7 @@ class ChatSession(models.Model):
     
 class ChatMessage(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    session = models.ForeignKey(User, on_delete=models.CASCADE, related_name="chat_sessions")
+    session = models.ForeignKey(ChatSession, on_delete=models.CASCADE, related_name="chat_messages")
     sender = models.CharField(max_length=30, blank=True)
     content = models.TextField()
     timestamp = models.DateTimeField(auto_now_add=True)
