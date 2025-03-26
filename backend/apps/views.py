@@ -72,8 +72,8 @@ def chatbot_query(request):
 
     # Return a streaming response with CORS headers set
     response = StreamingHttpResponse(generate(), content_type="text/plain; charset=utf-8")
-    # response["Access-Control-Allow-Origin"] = "http://localhost:3000"
-    # response["Access-Control-Allow-Credentials"] = "true"
+    response["Access-Control-Allow-Origin"] = "http://localhost:3000"
+    response["Access-Control-Allow-Credentials"] = "true"
     return response
 
 
