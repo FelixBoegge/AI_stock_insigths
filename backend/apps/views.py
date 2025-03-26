@@ -1,9 +1,11 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
+from django.views.decorators.csrf import csrf_exempt
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
-from .models import Profile, ProfileCompanyPreference
-from .serializers import ProfileSerializer, CompanyPreferenceSerializer
+from .models import Profile, ProfileCompanyPreference, ChatSession, ChatMessage
+from .serializers import ProfileSerializer, CompanyPreferenceSerializer, ChatMessageSerializer
 
 @api_view(['POST'])
 def chatbot_query(request):
@@ -85,3 +87,36 @@ def update_or_delete_company_preference(request, profile_id, preference_id):
         return Response({"message": "Preference deleted"}, status=status.HTTP_204_NO_CONTENT)
     
     
+# Start a New Chat Session
+@api_view(['POST'])
+def start_chat_session(request):
+    try:
+        user = request.user  # Assuming user is authenticated
+        profile = user.profile  # Assuming user has a related profile
+        
+        session = ChatSession.objects.create(user=user, profile=profile)
+        return JsonResponse({'session_id': str(session.id)}, status=status.HTTP_201_CREATED)
+
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+    
+    
+    
+# Retrieve Chat Session History
+@api_view(['GET'])
+def get_chat_history(request, session_id):
+    session = get_object_or_404(ChatSession, id=session_id)
+
+    # Retrieve all messages in the chat session
+    messages = session.chat_messages.all().order_by('timestamp')
+    
+    # Serialize the messages
+    messages_data = []
+    for message in messages:
+        messages_data.append({
+            'sender': message.sender,
+            'content': message.content,
+            'timestamp': message.timestamp
+        })
+
+    return JsonResponse({'session_id': str(session.id), 'messages': messages_data})

@@ -19,5 +19,11 @@ urlpatterns = [
     path('v1/companies/<str:ticker>/', company_views.get_company_details, name='company-details'),
     path('v1/companies/<str:ticker>/news/', company_views.get_company_news, name='company-news'),
     path('v1/companies/<str:ticker>/historical/', company_views.get_historical_data, name='company-historical-data'),
+
+
+    # Chat history Endpoints
+    path('v1/chatbot/sessions/', views.start_chat_session, name='start_chat_session'),
+    path('v1/chatbot/sessions/<uuid:session_id>/messages/', views.get_chat_history, name='get_chat_history'),
+
 ]
 
