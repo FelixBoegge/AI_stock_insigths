@@ -23,7 +23,7 @@ export default function Home() {
   const { messages, input, handleInputChange, handleSubmit, stop, append } =
     useChat({
       // change to whatever backend endpoint for chat is
-      api: "http://localhost:8000/chat",
+      api: "http://localhost:8000/api/chatbot/query",
       streamProtocol: "text",
     });
   const lastMessage = messages.at(-1);
