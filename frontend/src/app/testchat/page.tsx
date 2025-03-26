@@ -21,6 +21,7 @@ export default function Home() {
     data,
     append,
   } = useChat({ api: "/api/chat" });
+// } = useChat({ api: "/api/chat" });
 //   change api Path here or change route.ts at /api/chat
   const lastMessage = messages.at(-1);
   const isEmpty = messages.length === 0;

@@ -10,52 +10,52 @@
     --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 0%;
-    --primary: 78 98% 65%;
+    --primary: 74 100% 50%;
     --primary-foreground: 0 0% 12%;
-    --secondary: 78 98% 65%;
+    --secondary: 196 100% 72%;
     --secondary-foreground: 0 0% 12%;
-    --muted: 0 0% 86%;
+    --muted: 36 13% 85%;
     --muted-foreground: 0 0% 0%;
-    --accent: 78 98% 65%;
+    --accent: 300 100% 73%;
     --accent-foreground: 0 0% 12%;
-    --destructive: 0 100% 67%;
+    --destructive: 2 100% 64%;
     --destructive-foreground: 0 0% 0%;
     --border: 0 0% 67%;
     --input: 0 0% 84%;
-    --ring: 0 0% 12%;
-    --chart-1: 180 66% 50%;
-    --chart-2: 330 66% 50%;
-    --chart-3: 30 66% 50%;
-    --chart-4: 150 66% 50%;
-    --chart-5: 210 66% 50%;
-    --radius: 0.5rem;
+    --ring: 74 100% 50%;
+    --chart-1: 269 100% 65%;
+    --chart-2: 2 100% 64%;
+    --chart-3: 300 100% 73%;
+    --chart-4: 120 100% 42%;
+    --chart-5: 196 100% 72%;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 0 0% 0%;
+    --background: 0 0% 12%;
     --foreground: 0 0% 100%;
     --card: 0 0% 12%;
     --card-foreground: 0 0% 100%;
     --popover: 0 0% 7%;
     --popover-foreground: 0 0% 100%;
-    --primary: 78 98% 65%;
+    --primary: 74 100% 50%;
     --primary-foreground: 0 0% 12%;
-    --secondary: 78 98% 65%;
+    --secondary: 269 100% 65%;
     --secondary-foreground: 0 0% 12%;
-    --muted: 0 0% 86%;
+    --muted: 36 13% 85%;
     --muted-foreground: 0 0% 100%;
-    --accent: 78 98% 65%;
+    --accent: 300 100% 73%;
     --accent-foreground: 0 0% 12%;
-    --destructive: 0 100% 67%;
+    --destructive: 2 100% 64%;
     --destructive-foreground: 30 11% 93%;
     --border: 0 0% 28%;
     --input: 0 0% 23%;
-    --ring: 78 98% 65%;
-    --chart-1: 180 66% 50%;
-    --chart-2: 330 66% 50%;
-    --chart-3: 30 66% 50%;
-    --chart-4: 150 66% 50%;
-    --chart-5: 210 66% 50%;
+    --ring: 74 100% 50%;
+    --chart-1: 269 100% 65%;
+    --chart-2: 2 100% 64%;
+    --chart-3: 300 100% 73%;
+    --chart-4: 120 100% 42%;
+    --chart-5: 196 100% 72%;
   }
 }
 @layer base {
