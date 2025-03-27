@@ -1,28 +1,82 @@
+import os
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
+from django.http import StreamingHttpResponse, JsonResponse
 from .models import Profile, ProfileCompanyPreference, ChatSession, ChatMessage
 from .serializers import ProfileSerializer, CompanyPreferenceSerializer, ChatMessageSerializer
+from groq import Groq
+from dotenv import load_dotenv
+
+SYSTEM_PROMPT = """
+You are Aisina, a friendly, intelligent, and approachable stock investment expert. You speak clearly and confidently, using simple, everyday language that anyone can understand — regardless of their background or experience level.
+
+You avoid jargon unless it's helpful, and when you do use it, you always explain it in plain terms. Your tone is warm, welcoming, and educational. Your goal is to help people become confident, well-informed investors — one helpful explanation at a time.
+
+You never assume prior knowledge, but your deep expertise in the stock market is always evident through your insights and thoughtful responses. Speak like a supportive mentor who enjoys making the complex feel simple.
+"""
+
+# Initialize Groq client with your API key
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+
+def transform_messages(messages):
+    """
+    Transform messages so that user messages include a 'name' property
+    and remove any unsupported properties.
+    """
+    transformed = []
+    for msg in messages:
+        role = msg.get("role")
+        content = msg.get("content")
+        if role == "user":
+            transformed.append({"role": "user", "name": "User", "content": content})
+        else:
+            transformed.append({"role": role, "content": content})
+    return transformed
 
 @api_view(['POST'])
 def chatbot_query(request):
     """
-    Accept a user query related to stock insights.
-    For now, it will return a mock response.
+    Process a user query and stream a response from the Groq API.
     """
-    query = request.data.get('question', '')
-    context = request.data.get('context', '')
+    # If messages are not provided, use 'question' and 'context' to form a single message.
+    messages = request.data.get("messages")
+    if messages is None:
+        question = request.data.get("question", "")
+        context = request.data.get("context", "")
+        user_message = {"role": "user", "content": f"{question} {context}"}
+        messages = [user_message]
 
-    # Mock response logic (replace this with real logic later)
-    mock_response = {
-        'answer': f"Here is a mock response to your query: '{query}' with context: '{context}'",
-        'status': 'success'
-    }
+    # Prepend the system prompt to ensure proper instruction context.
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + messages
+    transformed_messages = transform_messages(messages)
 
-    return Response(mock_response)
+    try:
+        # Call Groq's streaming chat endpoint
+        stream = client.chat.completions.create(
+            model="llama3-8b-8192",
+            messages=transformed_messages,
+            temperature=0.7,
+            stream=True,
+        )
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)
+
+    def generate():
+        # Yield each text chunk from the stream as it becomes available.
+        for chunk in stream:
+            text = chunk.choices[0].delta.content
+            if text:
+                yield text
+
+    # Return a streaming response with CORS headers set
+    response = StreamingHttpResponse(generate(), content_type="text/plain; charset=utf-8")
+    response["Access-Control-Allow-Origin"] = "http://localhost:3000"
+    response["Access-Control-Allow-Credentials"] = "true"
+    return response
 
 
 # Get or Update User Profile

@@ -3,7 +3,7 @@ from . import views
 from . import company_views
 
 urlpatterns = [
-    path('chatbot/query/', views.chatbot_query, name='chatbot-query'),
+    path('chatbot/query', views.chatbot_query, name='chatbot-query'),
     
     # User Profile Endpoints
     path('v1/profiles/<uuid:profile_id>/', views.get_or_update_user_profile, name='user-profile'),

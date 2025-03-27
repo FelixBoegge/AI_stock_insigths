@@ -35,6 +35,8 @@ services:
     depends_on:
       db:
         condition: service_healthy # Ensures DB is ready
+    env_file:
+      - .env
     environment:
       POSTGRES_DB: aisi_db
       POSTGRES_USER: postgres
