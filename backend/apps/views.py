@@ -38,12 +38,21 @@ def transform_messages(messages):
     return transformed
 
 @api_view(['POST'])
-def chatbot_query(request):
+def chatbot_query(request, session_id):
     """
     Process a user query and stream a response from the Groq API.
     """
     # If messages are not provided, use 'question' and 'context' to form a single message.
     messages = request.data.get("messages")
+    
+    # save userprompt to database  
+    session = get_object_or_404(ChatSession, id=session_id)
+    chat_message = ChatMessage.objects.create(
+        session=session,
+        sender=session.user.email,  # Assuming sender is the user's email
+        content=messages
+    )
+    
     if messages is None:
         question = request.data.get("question", "")
         context = request.data.get("context", "")
@@ -74,6 +83,15 @@ def chatbot_query(request):
 
     # Return a streaming response with CORS headers set
     response = StreamingHttpResponse(generate(), content_type="text/plain; charset=utf-8")
+    
+    # save AI response to database
+    chat_message = ChatMessage.objects.create(
+        session=session,
+        sender="Aisina",
+        content=response
+    )
+    
+    # Set CORS headers    
     response["Access-Control-Allow-Origin"] = "http://localhost:3000"
     response["Access-Control-Allow-Credentials"] = "true"
     return response
