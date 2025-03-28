@@ -78,7 +78,7 @@ export function FullScreenChat() {
               />
               <div className="flex-grow space-y-4 overflow-y-auto">
                 {mockHistoryItems.map((item) => (
-                  <ConversationItem {...item} />
+                  <ConversationItem key={item.id} {...item} />
                 ))}
               </div>
             </div>
