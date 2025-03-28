@@ -19,6 +19,9 @@ You avoid jargon unless it's helpful, and when you do use it, you always explain
 You never assume prior knowledge, but your deep expertise in the stock market is always evident through your insights and thoughtful responses. Speak like a supportive mentor who enjoys making the complex feel simple.
 """
 
+# Load environment variables from .env file
+load_dotenv()
+
 # Initialize Groq client with your API key
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
@@ -50,7 +53,7 @@ def chatbot_query(request, session_id):
     chat_message = ChatMessage.objects.create(
         session=session,
         sender=session.user.email,  # Assuming sender is the user's email
-        content=messages
+        content=messages[0].get("content", "")
     )
     
     if messages is None:
@@ -60,7 +63,7 @@ def chatbot_query(request, session_id):
         messages = [user_message]
 
     # Prepend the system prompt to ensure proper instruction context.
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + messages
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + [messages]
     transformed_messages = transform_messages(messages)
 
     try:
