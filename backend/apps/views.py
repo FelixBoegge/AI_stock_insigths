@@ -1,4 +1,3 @@
-import os
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
@@ -8,8 +7,12 @@ from django.shortcuts import get_object_or_404
 from django.http import StreamingHttpResponse, JsonResponse
 from .models import Profile, ProfileCompanyPreference, ChatSession, ChatMessage
 from .serializers import ProfileSerializer, CompanyPreferenceSerializer, ChatMessageSerializer
+
+import os
+import json
 from groq import Groq
 from dotenv import load_dotenv
+
 
 SYSTEM_PROMPT = """
 You are Aisina, a friendly, intelligent, and approachable stock investment expert. You speak clearly and confidently, using simple, everyday language that anyone can understand — regardless of their background or experience level.
@@ -41,10 +44,20 @@ def transform_messages(messages):
     return transformed
 
 @api_view(['POST'])
-def chatbot_query(request, session_id):
+def chatbot_query(request, *args, **kwargs):
     """
     Process a user query and stream a response from the Groq API.
     """
+    session_id = kwargs.get('session_id')
+    
+    # create new session if session_id is None
+    if not session_id:
+        new_session_resp = start_chat_session(request._request)     # Pass raw HttpRequest
+        data = json.loads(new_session_resp.content.decode('utf-8'))
+        if "error" in data:
+            return new_session_resp
+        session_id = data.get('session_id')
+    
     # If messages are not provided, use 'question' and 'context' to form a single message.
     messages = request.data.get("messages")
     
@@ -100,6 +113,7 @@ def chatbot_query(request, session_id):
     return response
 
 
+## 2. User Profile Endpoints ##
 # Get or Update User Profile
 @api_view(['GET', 'PUT'])
 def get_or_update_user_profile(request, profile_id):
@@ -195,3 +209,4 @@ def get_chat_history(request, session_id):
         })
 
     return JsonResponse({'session_id': str(session.id), 'messages': messages_data})
+

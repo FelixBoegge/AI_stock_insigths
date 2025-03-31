@@ -3,7 +3,7 @@ version: "3.9" # Updated to latest stable
 services:
   db:
     image: postgres:latest
-    restart: always
+    # restart: always
     container_name: postgres_aisi
     environment:
       POSTGRES_DB: aisi_db
@@ -21,6 +21,7 @@ services:
 
   web:
     build: .
+    # restart: always
     container_name: django_aisi
     command: >
       bash -c "
