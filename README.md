@@ -8,17 +8,19 @@ To make it easy for you to get started with this project, here's a list of recom
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/yourusername/yourproject.git
+   git clone https://git.fdmgroup.com/Kacper.Kukula/aisi.git
    ```
-2. Navigate to the project directory:
+2. Open Project in Visual Studio Code
+3. Frontend: Navigate to the project directory:
    ```bash
-   cd yourproject
+   cd AISI
+   cd frontend
    ```
-3. Install the necessary dependencies:
+4. Install the necessary dependencies:
    ```bash
    npm install
    ```
-4. Start the application:
+5. Start the application:
    ```bash
    npm start
    ```
