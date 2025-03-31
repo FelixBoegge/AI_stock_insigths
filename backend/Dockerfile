@@ -11,8 +11,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy project files
 COPY . .
 
+# Collect static files
+RUN python manage.py collectstatic --noinput
+
 # Expose port
 EXPOSE 8000
 
 # Run Django server
-CMD ["gunicorn", "backend.wsgi:application", "--bind", "0.0.0.0:8000"]
+CMD ["bash", "-c", "python manage.py migrate && python manage.py loaddata fixtures/mock_data.json && gunicorn backend.wsgi:application --bind 0.0.0.0:8000"]

@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.9" # Updated to latest stable
 
 services:
   db:
@@ -13,19 +13,36 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aisi_db"]
+      interval: 10s
+      retries: 5
+      start_period: 10s
 
   web:
     build: .
     container_name: django_aisi
-    command: ["gunicorn", "backend.wsgi:application", "--bind", "0.0.0.0:8000"]
+    command: >
+      bash -c "
+      python manage.py migrate &&
+      python manage.py loaddata fixtures/mock_data.json &&
+      python manage.py collectstatic --noinput &&
+      gunicorn backend.wsgi:application --bind 0.0.0.0:8000"
     volumes:
-      - .:/app
+      - .:/app # Keeps the app directory isolated
     ports:
       - "8000:8000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy # Ensures DB is ready
+    env_file:
+      - .env
     environment:
-      - DATABASE_URL=postgres://postgres:postgres@db:5432/aisi_db
+      POSTGRES_DB: aisi_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
 
 volumes:
   postgres_data:
