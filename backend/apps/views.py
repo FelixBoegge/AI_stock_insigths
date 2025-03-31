@@ -210,3 +210,36 @@ def get_chat_history(request, session_id):
 
     return JsonResponse({'session_id': str(session.id), 'messages': messages_data})
 
+
+# Retrieve all chat sessions
+@api_view(['GET'])
+def get_all_chat_sessions(request):
+    """
+    Retrieves all chat sessions for the authenticated user.
+    """
+    user = request.user  # Assuming the user is authenticated
+    chat_sessions = ChatSession.objects.filter(user=user).order_by('-created_at')
+
+    sessions_data = [
+        {
+            'session_id': str(session.id),
+            'created_at': session.created_at,
+            'updated_at': session.updated_at
+        }
+        for session in chat_sessions
+    ]
+
+    return JsonResponse({'chat_sessions': sessions_data}, status=status.HTTP_200_OK)
+
+
+# Delete a specific chat session
+@api_view(['DELETE'])
+def delete_chat_session(request, session_id):
+    """
+    Deletes a specific chat session by session_id.
+    """
+    session = get_object_or_404(ChatSession, id=session_id, user=request.user)
+    
+    session.delete()
+    
+    return JsonResponse({'message': f'Chat session {session_id} deleted successfully'}, status=status.HTTP_204_NO_CONTENT)
