@@ -85,9 +85,9 @@ target/
 __pycache__/
 local_settings.py
 
-
 # migrations/
 .env
 db.sqlite3
 
-*.pyc
+# Ignore collected static files
+staticfiles/
