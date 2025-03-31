@@ -5,7 +5,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.http import StreamingHttpResponse, JsonResponse
-from .models import Profile, ProfileCompanyPreference, ChatSession, ChatMessage
+from .models import User, Profile, ProfileCompanyPreference, ChatSession, ChatMessage
 from .serializers import ProfileSerializer, CompanyPreferenceSerializer, ChatMessageSerializer
 
 import os
@@ -180,8 +180,12 @@ def update_or_delete_company_preference(request, profile_id, preference_id):
 @api_view(['POST'])
 def start_chat_session(request):
     try:
-        user = request.user  # Assuming user is authenticated
-        profile = user.profile  # Assuming user has a related profile
+        user_uuid = request.data.get('user_uuid')  # Get user UUID from request
+        profile_uuid = request.data.get('profile_uuid')  # Get profile UUID from request
+        
+        # Fetch User and Profile using UUIDs
+        user = get_object_or_404(User, id=user_uuid)
+        profile = get_object_or_404(Profile, id=profile_uuid)
         
         session = ChatSession.objects.create(user=user, profile=profile)
         return JsonResponse({'session_id': str(session.id)}, status=status.HTTP_201_CREATED)
@@ -213,11 +217,11 @@ def get_chat_history(request, session_id):
 
 # Retrieve all chat sessions
 @api_view(['GET'])
-def get_all_chat_sessions(request):
+def get_all_chat_sessions(request, user_id):
     """
     Retrieves all chat sessions for the authenticated user.
     """
-    user = request.user  # Assuming the user is authenticated
+    user = get_object_or_404(User, id=user_id)
     chat_sessions = ChatSession.objects.filter(user=user).order_by('-created_at')
 
     sessions_data = [
@@ -238,8 +242,11 @@ def delete_chat_session(request, session_id):
     """
     Deletes a specific chat session by session_id.
     """
-    session = get_object_or_404(ChatSession, id=session_id, user=request.user)
+    session = get_object_or_404(ChatSession, id=session_id, user=request.user) 
+    
+    # Ensure only the owner can delete the session
+    if session.user != request.user:
+        return JsonResponse({'error': 'Unauthorized access'}, status=status.HTTP_403_FORBIDDEN)
     
     session.delete()
-    
     return JsonResponse({'message': f'Chat session {session_id} deleted successfully'}, status=status.HTTP_204_NO_CONTENT)

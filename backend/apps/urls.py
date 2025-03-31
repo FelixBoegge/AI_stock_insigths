@@ -25,7 +25,7 @@ urlpatterns = [
     # Chat history Endpoints
     path('v1/chatbot/sessions/', views.start_chat_session, name='start_chat_session'),
     path('v1/chatbot/sessions/<uuid:session_id>/messages/', views.get_chat_history, name='get_chat_history'),
-    path('v1/chatbot/sessions/all', views.get_all_chat_sessions, name='get_all_chat_sessions'),
+    path('v1/chatbot/sessions/<uuid:user_id>/', views.get_all_chat_sessions, name='get_all_chat_sessions'),
     path('v1/chatbot/sessions/<uuid:session_id>/', views.delete_chat_session, name='delete_chat_session'),
 
 ]
