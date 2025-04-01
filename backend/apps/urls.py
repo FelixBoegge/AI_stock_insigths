@@ -3,7 +3,8 @@ from . import views
 from . import company_views
 
 urlpatterns = [
-    path('chatbot/query/<uuid:session_id>', views.chatbot_query, name='chatbot-query'),
+    path('chatbot/query', views.chatbot_query, name='chatbot-query'),
+    path('chatbot/query/<uuid:session_id>', views.chatbot_query, name='chatbot-query-session'),
     
     # User Profile Endpoints
     path('v1/profiles/<uuid:profile_id>/', views.get_or_update_user_profile, name='user-profile'),
@@ -24,6 +25,8 @@ urlpatterns = [
     # Chat history Endpoints
     path('v1/chatbot/sessions/', views.start_chat_session, name='start_chat_session'),
     path('v1/chatbot/sessions/<uuid:session_id>/messages/', views.get_chat_history, name='get_chat_history'),
+    path('v1/chatbot/sessions/<uuid:user_id>/', views.get_all_chat_sessions, name='get_all_chat_sessions'),
+    path('v1/chatbot/sessions/<uuid:session_id>/', views.delete_chat_session, name='delete_chat_session'),
 
 ]
 
