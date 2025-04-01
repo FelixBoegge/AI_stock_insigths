@@ -43,40 +43,49 @@ def transform_messages(messages):
             transformed.append({"role": role, "content": content})
     return transformed
 
+
 @api_view(['POST'])
 def chatbot_query(request, *args, **kwargs):
     """
     Process a user query and stream a response from the Groq API.
     """
     session_id = kwargs.get('session_id')
-    
-    # create new session if session_id is None
+
+    # Store request data to avoid multiple reads
+    try:
+        request_data = json.loads(request.body.decode('utf-8'))
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+     
+    messages = request_data.get("messages")
+
+    # Create new session if session_id is None
     if not session_id:
-        new_session_resp = start_chat_session(request._request)     # Pass raw HttpRequest
+        new_session_resp = start_chat_session(request._request)  # Ensure body isn't read twice
         data = json.loads(new_session_resp.content.decode('utf-8'))
         if "error" in data:
             return new_session_resp
         session_id = data.get('session_id')
-    
-    # If messages are not provided, use 'question' and 'context' to form a single message.
-    messages = request.data.get("messages")
-    
-    # save userprompt to database  
+
+    # Get or create session
     session = get_object_or_404(ChatSession, id=session_id)
-    chat_message = ChatMessage.objects.create(
-        session=session,
-        sender=session.user.email,  # Assuming sender is the user's email
-        content=messages[0].get("content", "")
-    )
-    
+
+    # If messages are not provided, use 'question' and 'context' to form a single message.
     if messages is None:
-        question = request.data.get("question", "")
-        context = request.data.get("context", "")
+        question = request_data.get("question", "")
+        context = request_data.get("context", "")
         user_message = {"role": "user", "content": f"{question} {context}"}
         messages = [user_message]
 
+    # Save user prompt to database (after ensuring messages exist)
+    chat_message = ChatMessage.objects.create(
+        session=session,
+        sender=session.user.email,
+        content=messages[0].get("content", "")
+    )
+
     # Prepend the system prompt to ensure proper instruction context.
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + [messages]
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + messages
     transformed_messages = transform_messages(messages)
 
     try:
@@ -89,27 +98,34 @@ def chatbot_query(request, *args, **kwargs):
         )
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
+    
+    ai_response = []  # Store AI response
 
     def generate():
         # Yield each text chunk from the stream as it becomes available.
         for chunk in stream:
             text = chunk.choices[0].delta.content
             if text:
+                ai_response.append(text)  # Collect response for saving
                 yield text
 
+    def on_close():
+        """ Save full response after streaming is done """
+        ChatMessage.objects.create(
+            session=session,
+            sender="Aisina",
+            content="".join(ai_response)  # ✅ Save full response
+        )
+    
     # Return a streaming response with CORS headers set
     response = StreamingHttpResponse(generate(), content_type="text/plain; charset=utf-8")
     
-    # save AI response to database
-    chat_message = ChatMessage.objects.create(
-        session=session,
-        sender="Aisina",
-        content=response
-    )
+    response.close = on_close   # Call `on_close()` after streaming completes
     
     # Set CORS headers    
     response["Access-Control-Allow-Origin"] = "http://localhost:3000"
     response["Access-Control-Allow-Credentials"] = "true"
+
     return response
 
 
