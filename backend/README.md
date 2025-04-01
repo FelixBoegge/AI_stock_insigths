@@ -12,6 +12,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 - **API Framework:** Django REST Framework (DRF)
 - **Authentication:** TODO: JWT (JSON Web Tokens)
 - **Containerization:** Docker & Docker Compose
+- **External APIs:** groq, [yfinance](https://yfinance-python.org/), [yahoo_fin](https://theautomatic.net/yahoo_fin-documentation/)
 
 ## TODO List -- immediate next steps
 
@@ -49,13 +50,15 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
    cd backend
    ```
 
-3. Start the backend server using Docker:
+3. Create .env file and add the `groq_api_key` (see below)
+
+4. Start the backend server using Docker:
 
    ```bash
    docker-compose up --build
    ```
 
-4. The API will be available at:
+5. The API will be available at:
    - `http://localhost:8000/api/`
 
 #### Running Locally (Without Docker)
@@ -79,7 +82,9 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
    python manage.py migrate
    ```
 
-4. Start the development server:
+4. Create .env file and add the `groq_api_key` (see below)
+
+5. Start the development server:
 
    ```bash
    python manage.py runserver
@@ -153,6 +158,7 @@ The backend uses a `.env` file to manage environment-specific configurations. Ke
 
 ```txt
 GROQ_API_KEY=groq_key
+
 DJANGO_SECRET_KEY=your_secret_key
 DATABASE_URL=postgres://user:password@db:5432/dbname
 JWT_SECRET=your_jwt_secret
