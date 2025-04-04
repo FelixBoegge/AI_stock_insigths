@@ -1,0 +1,80 @@
+import uuid
+
+from django.db import models
+
+class StockQuery(models.Model):
+    user_query = models.TextField()
+    response = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class User(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    email = models.EmailField(max_length=255, unique=True)
+    password = models.CharField(max_length=255)
+    is_locked = models.BooleanField(default=False)
+    login_attempts = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f'{self.email} Profile'
+
+
+class Profile(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="profiles")
+    profile_name = models.CharField(max_length=30, blank=True)
+    location = models.CharField(max_length=30, blank=True)
+    risk_appetite = models.CharField(max_length=30, blank=True)
+    investment_time_horizon = models.CharField(max_length=30, blank=True)
+    esg_preferences = models.CharField(max_length=30, blank=True)
+    stock_types = models.CharField(max_length=30, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'{self.user.email} Profile'
+    
+    
+class Company(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    company_name = models.CharField(max_length=30, blank=True)
+    company_ticker = models.CharField(max_length=30, blank=True)
+    company_name = models.CharField(max_length=30, blank=True)
+    company_sector = models.CharField(max_length=30, blank=True)
+    marktet_cap = models.CharField(max_length=30, blank=True)
+
+    def __str__(self):
+        return f'{self.company_name} Company'
+    
+    
+class ProfileCompanyPreference(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="company_preferences")
+    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="profile_preferences")
+    
+    def __str__(self):
+        return f"{self.profile.profile_name} prefers {self.company.company_name}"
+    
+    
+class ChatSession(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="user_chat_sessions")
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="profile_chat_sessions")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f"{self.user.email} chat session"
+    
+    
+class ChatMessage(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    session = models.ForeignKey(ChatSession, on_delete=models.CASCADE, related_name="chat_messages")
+    sender = models.CharField(max_length=30, blank=True)
+    content = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return f"{self.timestamp} {self.sender}: {self.content}"

@@ -23,7 +23,7 @@ export default function Home() {
   const { messages, input, handleInputChange, handleSubmit, stop, append } =
     useChat({
       // change to whatever backend endpoint for chat is
-      api: "http://localhost:8000/chat",
+      api: "http://localhost:8000/api/chatbot/query",
       streamProtocol: "text",
     });
   const lastMessage = messages.at(-1);
@@ -45,7 +45,7 @@ export default function Home() {
               Make informed investment decisions with real-time AI analysis,
               personalized insights, and market trends at your fingertips.
             </p>
-            <div className="mt-10 flex items-center justify-center gap-x-6">
+            <div className="mt-10 flex flex-col items-center justify-center gap-6 md:flex-row">
               <Button asChild size="lg" className="group">
                 <Link href="/register" className="flex items-center gap-1">
                   Get Started
