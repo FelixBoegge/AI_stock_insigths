@@ -1,4 +1,3 @@
-import os
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
@@ -6,10 +5,14 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.http import StreamingHttpResponse, JsonResponse
-from .models import Profile, ProfileCompanyPreference, ChatSession, ChatMessage
+from .models import User, Profile, ProfileCompanyPreference, ChatSession, ChatMessage
 from .serializers import ProfileSerializer, CompanyPreferenceSerializer, ChatMessageSerializer
+
+import os
+import json
 from groq import Groq
 from dotenv import load_dotenv
+
 
 SYSTEM_PROMPT = """
 You are Aisina, a friendly, intelligent, and approachable stock investment expert. You speak clearly and confidently, using simple, everyday language that anyone can understand — regardless of their background or experience level.
@@ -40,30 +43,49 @@ def transform_messages(messages):
             transformed.append({"role": role, "content": content})
     return transformed
 
+
 @api_view(['POST'])
-def chatbot_query(request, session_id):
+def chatbot_query(request, *args, **kwargs):
     """
     Process a user query and stream a response from the Groq API.
     """
-    # If messages are not provided, use 'question' and 'context' to form a single message.
-    messages = request.data.get("messages")
-    
-    # save userprompt to database  
+    session_id = kwargs.get('session_id')
+
+    # Store request data to avoid multiple reads
+    try:
+        request_data = json.loads(request.body.decode('utf-8'))
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+     
+    messages = request_data.get("messages")
+
+    # Create new session if session_id is None
+    if not session_id:
+        new_session_resp = start_chat_session(request._request)  # Ensure body isn't read twice
+        data = json.loads(new_session_resp.content.decode('utf-8'))
+        if "error" in data:
+            return new_session_resp
+        session_id = data.get('session_id')
+
+    # Get or create session
     session = get_object_or_404(ChatSession, id=session_id)
-    chat_message = ChatMessage.objects.create(
-        session=session,
-        sender=session.user.email,  # Assuming sender is the user's email
-        content=messages[0].get("content", "")
-    )
-    
+
+    # If messages are not provided, use 'question' and 'context' to form a single message.
     if messages is None:
-        question = request.data.get("question", "")
-        context = request.data.get("context", "")
+        question = request_data.get("question", "")
+        context = request_data.get("context", "")
         user_message = {"role": "user", "content": f"{question} {context}"}
         messages = [user_message]
 
+    # Save user prompt to database (after ensuring messages exist)
+    chat_message = ChatMessage.objects.create(
+        session=session,
+        sender=session.user.email,
+        content=messages[0].get("content", "")
+    )
+
     # Prepend the system prompt to ensure proper instruction context.
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + [messages]
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + messages
     transformed_messages = transform_messages(messages)
 
     try:
@@ -76,30 +98,38 @@ def chatbot_query(request, session_id):
         )
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
+    
+    ai_response = []  # Store AI response
 
     def generate():
         # Yield each text chunk from the stream as it becomes available.
         for chunk in stream:
             text = chunk.choices[0].delta.content
             if text:
+                ai_response.append(text)  # Collect response for saving
                 yield text
 
+    def on_close():
+        """ Save full response after streaming is done """
+        ChatMessage.objects.create(
+            session=session,
+            sender="Aisina",
+            content="".join(ai_response)  # ✅ Save full response
+        )
+    
     # Return a streaming response with CORS headers set
     response = StreamingHttpResponse(generate(), content_type="text/plain; charset=utf-8")
     
-    # save AI response to database
-    chat_message = ChatMessage.objects.create(
-        session=session,
-        sender="Aisina",
-        content=response
-    )
+    response.close = on_close   # Call `on_close()` after streaming completes
     
     # Set CORS headers    
     response["Access-Control-Allow-Origin"] = "http://localhost:3000"
     response["Access-Control-Allow-Credentials"] = "true"
+
     return response
 
 
+## 2. User Profile Endpoints ##
 # Get or Update User Profile
 @api_view(['GET', 'PUT'])
 def get_or_update_user_profile(request, profile_id):
@@ -166,8 +196,12 @@ def update_or_delete_company_preference(request, profile_id, preference_id):
 @api_view(['POST'])
 def start_chat_session(request):
     try:
-        user = request.user  # Assuming user is authenticated
-        profile = user.profile  # Assuming user has a related profile
+        user_uuid = request.data.get('user_uuid')  # Get user UUID from request
+        profile_uuid = request.data.get('profile_uuid')  # Get profile UUID from request
+        
+        # Fetch User and Profile using UUIDs
+        user = get_object_or_404(User, id=user_uuid)
+        profile = get_object_or_404(Profile, id=profile_uuid)
         
         session = ChatSession.objects.create(user=user, profile=profile)
         return JsonResponse({'session_id': str(session.id)}, status=status.HTTP_201_CREATED)
@@ -195,3 +229,40 @@ def get_chat_history(request, session_id):
         })
 
     return JsonResponse({'session_id': str(session.id), 'messages': messages_data})
+
+
+# Retrieve all chat sessions
+@api_view(['GET'])
+def get_all_chat_sessions(request, user_id):
+    """
+    Retrieves all chat sessions for the authenticated user.
+    """
+    user = get_object_or_404(User, id=user_id)
+    chat_sessions = ChatSession.objects.filter(user=user).order_by('-created_at')
+
+    sessions_data = [
+        {
+            'session_id': str(session.id),
+            'created_at': session.created_at,
+            'updated_at': session.updated_at
+        }
+        for session in chat_sessions
+    ]
+
+    return JsonResponse({'chat_sessions': sessions_data}, status=status.HTTP_200_OK)
+
+
+# Delete a specific chat session
+@api_view(['DELETE'])
+def delete_chat_session(request, session_id):
+    """
+    Deletes a specific chat session by session_id.
+    """
+    session = get_object_or_404(ChatSession, id=session_id, user=request.user) 
+    
+    # Ensure only the owner can delete the session
+    if session.user != request.user:
+        return JsonResponse({'error': 'Unauthorized access'}, status=status.HTTP_403_FORBIDDEN)
+    
+    session.delete()
+    return JsonResponse({'message': f'Chat session {session_id} deleted successfully'}, status=status.HTTP_204_NO_CONTENT)

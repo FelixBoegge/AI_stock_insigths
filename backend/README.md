@@ -4,15 +4,28 @@
 
 This is the backend service for the AI-powered stock insights chatbot. Built using Django, it provides API endpoints that serve personalized stock market insights to the frontend application. The backend processes user requests, fetches stock data, and integrates AI-driven analytics for enhanced investment insights.
 
-## TODO: Tech Stack
+## Tech Stack
 
 - **Framework:** [Django](https://www.djangoproject.com/)
 - **Language:** Python
-- **Database:** TODO: PostgreSQL
+- **Database:** PostgreSQL
 - **API Framework:** Django REST Framework (DRF)
-- **Authentication:** TODO:  JWT (JSON Web Tokens)
+- **Authentication:** TODO: JWT (JSON Web Tokens)
 - **Containerization:** Docker & Docker Compose
+- **External APIs:** groq, [yfinance](https://yfinance-python.org/), [yahoo_fin](https://theautomatic.net/yahoo_fin-documentation/)
 
+## TODO List -- immediate next steps
+
+### Endpoint development
+
+- add OpenAPI (Swagger) documentation
+- integrate yahoo finance data to AI prompt construction
+- User Authentication and creation -- then fix the delete session endpoint
+- Add a ChatSession summary via LLM, change ChatSession Model to store this
+
+### For better output results
+
+- modify system prompt
 
 ## Getting Started
 
@@ -34,21 +47,22 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 
 2. Move to Repo/backend
 
-
    ```bash
    cd backend
    ```
 
-3. Start the backend server using Docker:
+3. Create .env file and add the `groq_api_key` (see below)
+
+4. Start the backend server using Docker:
 
    ```bash
    docker-compose up --build
    ```
 
-4. TODO: The API will be available at:
+5. The API will be available at:
    - `http://localhost:8000/api/`
 
-#### TODO: Running Locally (Without Docker)
+#### Running Locally (Without Docker)
 
 1. Create and activate a virtual environment:
 
@@ -69,68 +83,85 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
    python manage.py migrate
    ```
 
-4. Start the development server:
+4. Create .env file and add the `groq_api_key` (see below)
+
+5. Start the development server:
 
    ```bash
    python manage.py runserver
    ```
 
-## TODO: Project Structure
+## Project Structure
 
 ```txt
-
 ┌── backend/               # Root directory
-│   ├── api/               # API endpoints & views
-│   ├── authentication/    # JWT authentication logic
-│   ├── stock_data/        # Stock market data processing
-│   ├── ai_engine/         # AI-based recommendation engine
-│   ├── core/              # Project settings and configurations
-│   ├── database/          # Models and migrations
-│   ├── services/          # External API integrations (e.g., stock market data)
-│   ├── tasks/             # Celery background tasks
-│   ├── tests/             # Unit and integration tests
-│   ├── utils/             # Helper functions and utilities
-│   └── wsgi.py            # WSGI entry point
-│
-├── config/                # Django settings and environment variables
-│
-├── docker/                # Docker-related files
-│
-├── docs/                  # Documentation
-│
+│   ├── apps/              # Django applications (business logic)
+│   │   ├── __init__.py
+│   │   ├── migrations/    # Database migrations
+│   │   ├── admin.py       # Admin panel configurations
+│   │   ├── apps.py        # App configurations
+│   │   ├── company_views.py # Company-related views
+│   │   ├── models.py      # Database models
+│   │   ├── serializers.py # API serializers
+│   │   ├── urls.py        # App-specific URL routing
+│   │   ├── views.py       # Main views for APIs
+│   ├── fixtures/          # Mock data and initial data load
+│   │   ├── mock_data.json # Sample mock data loaded on docker build
+│   ├── staticfiles/       # Static assets loaded on docker build
+│   ├── backend/           # Django project settings directory
+│   │   ├── __init__.py
+│   │   ├── settings.py    # Django settings
+│   │   ├── urls.py        # Root URL configuration
+│   │   ├── wsgi.py        # WSGI entry point
+│   ├── manage.py          # Django management script
+├── .env                   # Environment variables
+├── .gitignore             # Git ignore file
+├── docker-compose.yml     # Docker Compose configuration
+├── Dockerfile             # Docker build file
+├── README.md              # API and project documentation
 ├── requirements.txt       # Python dependencies
-└── docker-compose.yml     # Docker Compose configuration
 ```
 
-## TODO: API Endpoints
+## API Endpoints
 
-The backend exposes RESTful API endpoints under `/api/`. Some key endpoints include:
+Please refer to the [ERD diagram document](https://fdmgroup.sharepoint.com/:w:/s/POD14/EedO4Z4kX_FMtHOdsUrO54IBCdeQmajNTDqZnssb_dKrNQ?e=Cia9BV) and the [postman collection](https://www.postman.com/interstellar-firefly-100489/aisi-public/) for examples.
 
-### Authentication
-- `POST /api/auth/register/` - User registration
-- `POST /api/auth/login/` - User login (JWT-based)
-- `POST /api/auth/logout/` - User logout
+All endpoints starts with a prefix `api/`. You can edit the prefix in `backend/urls.py`.
 
-### Stock Data
-- `GET /api/stocks/` - Fetch stock market data
-- `GET /api/stocks/{ticker}/` - Get stock details by ticker
+### 2. Profiles & Company Preferences
 
-### AI Insights
-- `POST /api/insights/` - Get AI-driven investment insights based on user preferences
+- `GET /v1/profiles/{profile_id}/` - Fetch or update user profile
+- `GET /v1/profiles/{profile_id}/company-preferences/` - List company preferences
+- `POST /v1/profiles/{profile_id}/company-preferences/` - Create a new company preference
+- `PUT /v1/profiles/{profile_id}/company-preferences/{preference_id}/` - Update an existing company preference
+- `DELETE /v1/profiles/{profile_id}/company-preferences/{preference_id}/` - Delete a company preference
 
-### User Preferences
-- `GET /api/preferences/` - Fetch user investment preferences
-- `PUT /api/preferences/` - Update user preferences
+### 3. Yahoo Finance
+
+- `GET /v1/companies/` - Retrieve a list of companies
+- `GET /v1/companies/search/` - Search for companies
+- `GET /v1/companies/{ticker}/` - Get company details by ticker
+- `GET /v1/companies/{ticker}/news/` - Fetch latest company news
+- `GET /v1/companies/{ticker}/historical/` - Get historical stock data
+
+### 6. Chatbot & Chat History
+
+- `POST /chatbot/query` - Send a query to the chatbot
+- `POST /chatbot/query/{session_id}` - Send a query within a specific chat session
+- `POST /v1/chatbot/sessions/` - Start a new chat session
+- `GET /v1/chatbot/sessions/{session_id}/messages/` - Retrieve messages from a specific chat session
+- `GET /v1/chatbot/sessions/{user_id}/` - Fetch all chat sessions for a user
+- `DELETE /v1/chatbot/sessions/{session_id}/` - Delete a specific chat session
 
 ## TODO: Environment Variables
 
 The backend uses a `.env` file to manage environment-specific configurations. Key variables include:
 
 ```txt
+GROQ_API_KEY=groq_key
+
 DJANGO_SECRET_KEY=your_secret_key
 DATABASE_URL=postgres://user:password@db:5432/dbname
-REDIS_URL=redis://redis:6379/0
 JWT_SECRET=your_jwt_secret
 DEBUG=True
 ```
-
