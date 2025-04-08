@@ -18,6 +18,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 
 ### Endpoint development
 
+- add OpenAPI (Swagger) documentation
 - integrate yahoo finance data to AI prompt construction
 - User Authentication and creation -- then fix the delete session endpoint
 - Add a ChatSession summary via LLM, change ChatSession Model to store this
@@ -123,7 +124,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 
 ## API Endpoints
 
-Please refer to the ERD diagram document and the postman collection for examples.
+Please refer to the [ERD diagram document](https://fdmgroup.sharepoint.com/:w:/s/POD14/EedO4Z4kX_FMtHOdsUrO54IBCdeQmajNTDqZnssb_dKrNQ?e=Cia9BV) and the [postman collection](https://www.postman.com/interstellar-firefly-100489/aisi-public/) for examples.
 
 All endpoints starts with a prefix `api/`. You can edit the prefix in `backend/urls.py`.
 
