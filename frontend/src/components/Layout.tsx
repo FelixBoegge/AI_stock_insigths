@@ -24,6 +24,14 @@ const Navbar = () => {
           <ul className="hidden md:flex items-center space-x-6">
             <li>
               <Link
+                href="/dashboard"
+                className="text-coconutWhite text-xl font-medium rounded-lg px-3 py-2 transition hover:bg-coconutWhite hover:text-blackCurrant"
+              >
+                Dashboard
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/chat"
                 className="text-coconutWhite text-xl font-medium rounded-lg px-3 py-2 transition hover:bg-coconutWhite hover:text-blackCurrant"
               >
@@ -36,14 +44,6 @@ const Navbar = () => {
                 className="text-coconutWhite text-xl font-medium rounded-lg px-3 py-2 transition hover:bg-coconutWhite hover:text-blackCurrant"
               >
                 Stocks
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/lms/consultantname/skills"
-                className="text-coconutWhite text-xl font-medium rounded-lg px-3 py-2 transition hover:bg-coconutWhite hover:text-blackCurrant"
-              >
-                Skills
               </Link>
             </li>
             <li>
