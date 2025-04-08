@@ -31,7 +31,7 @@ This project is an AI-powered chatbot designed to enhance the investment experie
 1. Clone the repository:
 
 ```bash
-git clone https://git.fdmgroup.com/Kacper.Kukula/aisi.git
+git clone https://git.fdmgroup.com/Jacques.Musoni/aisi.git
 cd aisi/frontend/
 ```
 
