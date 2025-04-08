@@ -40,7 +40,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 1. Clone the repository:
 
    ```bash
-   git clone https://git.fdmgroup.com/Kacper.Kukula/aisi.git
+   git clone https://git.fdmgroup.com/Jacques.Musoni/aisi.git
    cd aisi/
    ```
 
