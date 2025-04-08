@@ -254,6 +254,12 @@ def start_chat_session(request):
 @swagger_auto_schema(method='get', tags=['Chat history'])
 @api_view(['GET'])
 def get_chat_history(request, session_id):
+    """
+    Retrieve all messages in a specific chat session by session ID.
+
+    Messages are returned in chronological order to preserve context.
+    """
+    
     session = get_object_or_404(ChatSession, id=session_id)
 
     # Retrieve all messages in the chat session
