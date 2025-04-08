@@ -18,7 +18,8 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 
 ### Endpoint development
 
-- add OpenAPI (Swagger) documentation
+- add example input output on API documentation
+- groq api call to extract user query requirements
 - integrate yahoo finance data to AI prompt construction
 - User Authentication and creation -- then fix the delete session endpoint
 - Add a ChatSession summary via LLM, change ChatSession Model to store this
