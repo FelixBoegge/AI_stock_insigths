@@ -18,6 +18,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 
 ### Endpoint development
 
+- CORS settings
 - add example input output on API documentation
 - groq api call to extract user query requirements
 - integrate yahoo finance data to AI prompt construction
