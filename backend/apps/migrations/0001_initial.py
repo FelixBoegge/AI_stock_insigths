@@ -85,7 +85,7 @@ class Migration(migrations.Migration):
             name='ChatMessage',
             fields=[
                 ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
-                ('sender', models.CharField(blank=True, max_length=30)),
+                ('role', models.CharField(blank=True, max_length=30)),
                 ('content', models.TextField()),
                 ('timestamp', models.DateTimeField(auto_now_add=True)),
                 ('session', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='chat_messages', to='apps.chatsession')),

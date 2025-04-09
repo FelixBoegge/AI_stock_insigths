@@ -80,7 +80,7 @@ def chatbot_query(request, *args, **kwargs):
     # Save user prompt to database (after ensuring messages exist)
     chat_message = ChatMessage.objects.create(
         session=session,
-        sender=session.user.email,
+        role="user",
         content=messages[0].get("content", "")
     )
 
@@ -113,7 +113,7 @@ def chatbot_query(request, *args, **kwargs):
         """ Save full response after streaming is done """
         ChatMessage.objects.create(
             session=session,
-            sender="Aisina",
+            role="assistant",
             content="".join(ai_response)  # ✅ Save full response
         )
     
@@ -223,7 +223,8 @@ def get_chat_history(request, session_id):
     messages_data = []
     for message in messages:
         messages_data.append({
-            'sender': message.sender,
+            "id":message.id,
+            'role': message.role,
             'content': message.content,
             'timestamp': message.timestamp
         })
