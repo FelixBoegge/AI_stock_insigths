@@ -12,3 +12,4 @@ requests_html==0.10.0
 groq==0.20.0
 python-dotenv
 drf-yasg
+django-cors-headers

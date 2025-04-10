@@ -113,6 +113,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 │   ├── backend/           # Django project settings directory
 │   │   ├── __init__.py
 │   │   ├── settings.py    # Django settings
+│   │   ├── swagger.py     # Swagger documentation settings
 │   │   ├── urls.py        # Root URL configuration
 │   │   ├── wsgi.py        # WSGI entry point
 │   ├── manage.py          # Django management script

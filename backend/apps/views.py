@@ -64,7 +64,7 @@ def chatbot_query(request, *args, **kwargs):
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
      
-    messages = request_data.get("messages")
+    messages = request_data.get("content")
 
     # Create new session if session_id is None
     if not session_id:
@@ -128,10 +128,6 @@ def chatbot_query(request, *args, **kwargs):
     response = StreamingHttpResponse(generate(), content_type="text/plain; charset=utf-8")
     
     response.close = on_close   # Call `on_close()` after streaming completes
-    
-    # Set CORS headers    
-    response["Access-Control-Allow-Origin"] = "http://localhost:3000"
-    response["Access-Control-Allow-Credentials"] = "true"
 
     return response
 
