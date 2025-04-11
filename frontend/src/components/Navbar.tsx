@@ -56,10 +56,10 @@ const Navbar = () => {
             </li>
             <li>
               <Link
-                href="/lms/consultantname/my_library"
+                href="/comingsoon"
                 className="text-coconutWhite text-xl font-medium rounded-lg px-3 py-2 transition hover:bg-coconutWhite hover:text-blackCurrant"
               >
-                My Library
+                Coming Soon
               </Link>
             </li>
             <li>
@@ -73,11 +73,12 @@ const Navbar = () => {
           </ul>
         )}
 
-        {/* User Menu */}
-        {isLoggedIn && (
+        {/* TODO User Menu */}
+        {/* {isLoggedIn && ( */}
           <DropdownMenu>
+          <div className="relative translate-x-[-100px]">
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="p-0">
+              <Button variant="secondary" className="p-2">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 448 512"
@@ -113,8 +114,8 @@ const Navbar = () => {
                 </button>
               </DropdownMenuItem>
             </DropdownMenuContent>
+            </div>
           </DropdownMenu>
-        )}
       </nav>
     </div>
   );

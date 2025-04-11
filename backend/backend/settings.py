@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.admin",
     "rest_framework",  # Make sure Django REST framework is installed for API endpoints
     'apps',  # Your app should be included here, replace with actual app name if needed
+    'drf_yasg',  # Optional: for API documentation
 ]
 
 MIDDLEWARE = [
