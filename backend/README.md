@@ -104,6 +104,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 │   │   ├── apps.py        # App configurations
 │   │   ├── company_views.py # Company-related views
 │   │   ├── models.py      # Database models
+│   │   ├── profile_views.py # profile-related views
 │   │   ├── serializers.py # API serializers
 │   │   ├── urls.py        # App-specific URL routing
 │   │   ├── views.py       # Main views for APIs
@@ -128,6 +129,8 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 ## API Endpoints
 
 Please refer to the [ERD diagram document](https://fdmgroup.sharepoint.com/:w:/s/POD14/EedO4Z4kX_FMtHOdsUrO54IBCdeQmajNTDqZnssb_dKrNQ?e=Cia9BV) and the [postman collection](https://www.postman.com/interstellar-firefly-100489/aisi-public/) for examples.
+
+Endpoint documentations are also available at `http://localhost:8000/swagger/` or `http://localhost:8000/redoc/`
 
 All endpoints starts with a prefix `api/`. You can edit the prefix in `backend/urls.py`.
 
