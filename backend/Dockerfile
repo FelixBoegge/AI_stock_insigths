@@ -4,6 +4,10 @@ FROM python:3.11
 # Set working directory
 WORKDIR /app
 
+# Install wheel
+# RUN pip install --no-cache-dir wheel
+RUN pip install --upgrade pip setuptools wheel
+
 # Copy and install dependencies
 COPY requirements.txt requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
