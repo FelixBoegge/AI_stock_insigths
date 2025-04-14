@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Bot, Edit, MinusSquare, SearchIcon, X } from "lucide-react";
+import { Bot, Edit, Loader2, MinusSquare, SearchIcon, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatContainer, ChatForm, ChatMessages } from "@/components/ui/chat";
 import { MessageList } from "@/components/ui/message-list";
@@ -10,6 +10,9 @@ import { fullScreenAnimation } from "@/lib/animations";
 import { useChatbot } from "@/providers/chatbot-provider";
 import { ConversationItem } from "./conversation-item";
 import { Input } from "../ui/input";
+import { Skeleton } from "../ui/skeleton";
+import { useChatSessions } from "@/hooks/data/use-chat-sessions";
+import LoadingChats from "./loding-chats";
 
 const mockHistoryItems = [1, 2, 3, 5, 6, 7, 8, 9, 10].map((item) => ({
   id: item,
@@ -27,7 +30,42 @@ export function FullScreenChat() {
     stop,
     isTyping,
     isEmpty,
+    isLoadingChat,
+    changeSession,
   } = useChatbot();
+
+  const {
+    data: sessions,
+    isLoading,
+    isError,
+  } = useChatSessions("00000000-0000-0000-0000-000000000000");
+
+  const renderChatSessions = () => {
+    if (isLoading) {
+      return (
+        <div className="space-y-4 overflow-y-auto">
+          {[...Array(1, 2, 3)].map((_, index) => (
+            <Skeleton key={index + "Skel"} className="h-16" />
+          ))}
+        </div>
+      );
+    }
+    if (sessions?.chat_sessions) {
+      const chatSessions = sessions.chat_sessions;
+      return (
+        <div className="flex-grow space-y-4 overflow-y-auto">
+          {chatSessions.map((item, index) => (
+            <ConversationItem
+              key={item.session_id}
+              id={item.session_id}
+              title={`Conversation ${index}`}
+              date={item.created_at.toString()}
+            />
+          ))}
+        </div>
+      );
+    }
+  };
 
   return (
     <motion.div
@@ -67,20 +105,20 @@ export function FullScreenChat() {
               <Button
                 variant={"ghost"}
                 className="p-2 hover:bg-background/50 hover:text-foreground"
+                onClick={() => changeSession(null)}
               >
                 <Edit className="size-5" />
               </Button>
             </div>
             <div className="flex h-[91%] flex-col gap-4">
               <Input
-                leftIcon={<SearchIcon className="h-5 w-5 text-gray-400" />}
+                leftIcon={<SearchIcon className="h-5 w-5 text-muted" />}
                 placeholder="Search..."
+                disabled={
+                  sessions?.chat_sessions.length === 0 || !sessions || isLoading
+                }
               />
-              <div className="flex-grow space-y-4 overflow-y-auto">
-                {mockHistoryItems.map((item) => (
-                  <ConversationItem key={item.id} {...item} />
-                ))}
-              </div>
+              {renderChatSessions()}
             </div>
           </div>
           {/* Main chat area */}
@@ -88,11 +126,12 @@ export function FullScreenChat() {
             <div className="h-full p-4">
               <ChatContainer className="flex h-full flex-col gap-0">
                 <div className="flex-grow overflow-y-scroll">
-                  {!isEmpty ? (
+                  {!isLoadingChat && !isEmpty ? (
                     <ChatMessages messages={messages}>
                       <MessageList messages={messages} isTyping={isTyping} />
                     </ChatMessages>
                   ) : null}
+                  <LoadingChats isLoading={isLoadingChat} />
                 </div>
 
                 <ChatForm

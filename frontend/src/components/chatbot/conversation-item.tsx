@@ -1,18 +1,26 @@
+"use client";
 import { Trash2 } from "lucide-react";
 import React from "react";
 import { Button } from "../ui/button";
+import { useChatbot } from "@/providers/chatbot-provider";
 
 type ConversationItemProps = Readonly<{
-  id: number;
+  id: string;
   title: string;
   date: string;
 }>;
 
 export function ConversationItem({ id, title, date }: ConversationItemProps) {
+  const { changeSession, messages, setShowHistory } = useChatbot();
   return (
     <div
       key={id}
       className="group flex cursor-pointer items-center justify-between rounded-lg bg-muted p-3 transition-colors hover:bg-muted/80"
+      onClick={() => {
+        setShowHistory(false);
+        changeSession(id);
+        console.log(JSON.stringify(messages));
+      }}
     >
       <div>
         <div className="font-medium">{title}</div>

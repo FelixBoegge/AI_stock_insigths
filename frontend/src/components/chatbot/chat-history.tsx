@@ -7,15 +7,43 @@ import { useChatbot } from "@/providers/chatbot-provider";
 import { historyAnimation } from "@/lib/animations";
 import { ConversationItem } from "./conversation-item";
 import { Input } from "../ui/input";
-
-const mockHistoryItems = [1, 2, 3, 5, 6, 7, 8, 9, 10].map((item) => ({
-  id: item,
-  title: `Conversation ${item}`,
-  date: new Date().toLocaleDateString(),
-}));
+import { useChatSessions } from "@/hooks/data/use-chat-sessions";
+import { Skeleton } from "../ui/skeleton";
 
 export function ChatHistory() {
-  const { setShowHistory, showHistory } = useChatbot();
+  const { setShowHistory, showHistory, changeSession } = useChatbot();
+  const {
+    data: sessions,
+    isLoading,
+    isError,
+  } = useChatSessions("00000000-0000-0000-0000-000000000000");
+
+  const renderChatSessions = () => {
+    if (isLoading) {
+      return (
+        <div className="space-y-4 overflow-y-auto">
+          {[...Array(1, 2, 3)].map((_, index) => (
+            <Skeleton key={index + "Skel"} className="h-10" />
+          ))}
+        </div>
+      );
+    }
+    if (sessions?.chat_sessions) {
+      const chatSessions = sessions.chat_sessions;
+      return (
+        <div className="space-y-4 overflow-y-auto">
+          {chatSessions.map((item, index) => (
+            <ConversationItem
+              key={item.session_id}
+              id={item.session_id}
+              title={`Conversation ${index}`}
+              date={item.created_at.toString()}
+            />
+          ))}
+        </div>
+      );
+    }
+  };
 
   return (
     <motion.div
@@ -38,6 +66,10 @@ export function ChatHistory() {
         <Button
           variant={"ghost"}
           className="p-2 hover:bg-background/50 hover:text-foreground"
+          onClick={() => {
+            changeSession(null);
+            setShowHistory(false);
+          }}
         >
           <Edit className="size-5" />
         </Button>
@@ -46,12 +78,11 @@ export function ChatHistory() {
         <Input
           leftIcon={<SearchIcon className="h-5 w-5 text-muted" />}
           placeholder="Search..."
+          disabled={
+            sessions?.chat_sessions.length === 0 || !sessions || isLoading
+          }
         />
-        <div className="space-y-4 overflow-y-auto">
-          {mockHistoryItems.map((item) => (
-            <ConversationItem key={item.id} {...item} />
-          ))}
-        </div>
+        {renderChatSessions()}
       </div>
     </motion.div>
   );
