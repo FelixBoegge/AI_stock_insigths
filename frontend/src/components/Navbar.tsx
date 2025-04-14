@@ -1,123 +1,200 @@
+// components/Navbar.tsx
 "use client";
 
-import React, { useState, useRef } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import { Bell, Home, Search, User, Menu, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
-import Image from "next/image";
-import FDM_logo from "@/assets/FDM_Logo_Green.png";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
+import Logo from "./logo";
+import { ModeToggle } from "./ui/mode-toggle";
 
-const Navbar = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+interface NavbarProps {
+  username?: string;
+  notificationCount?: number;
+}
+
+const Navbar = ({ username = "User", notificationCount = 0 }: NavbarProps) => {
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   return (
-    <div className="w-full bg-blackCurrant shadow-lg">
-      <nav className="relative z-20 flex items-center justify-between px-6 py-4">
-        {/* Logo */}
-        <Link href="/" className="flex items-center">
-          <Image src={FDM_logo} alt="Logo" className="h-8 w-auto" />
-        </Link>
+    <nav className="fixed left-0 right-0 top-0 z-10 border-b bg-background">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+        {/* Logo and Desktop Navigation */}
+        <div className="flex items-center gap-6">
+          <Link href="/dashboard" className="text-xl font-bold">
+            <Logo />
+          </Link>
 
-        {/* Navigation Links (Visible for logged-in users) */}
-        {isLoggedIn && (
-          <ul className="hidden md:flex items-center space-x-6">
-            <li>
-              <Link
-                href="/dashboard"
-                className="text-coconutWhite text-xl font-medium rounded-lg px-3 py-2 transition hover:bg-coconutWhite hover:text-blackCurrant"
+          {/* Desktop Navigation Links */}
+          {/* <div className="hidden items-center space-x-1 md:flex">
+            <Link href="/dashboard">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="flex items-center gap-2"
               >
-                Dashboard
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/chat"
-                className="text-coconutWhite text-xl font-medium rounded-lg px-3 py-2 transition hover:bg-coconutWhite hover:text-blackCurrant"
-              >
-                Chat
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/stocks"
-                className="text-coconutWhite text-xl font-medium rounded-lg px-3 py-2 transition hover:bg-coconutWhite hover:text-blackCurrant"
-              >
-                Stocks
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/lms/my_learning"
-                className="text-coconutWhite text-xl font-medium rounded-lg px-3 py-2 transition hover:bg-coconutWhite hover:text-blackCurrant"
-              >
-                My Learning
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/comingsoon"
-                className="text-coconutWhite text-xl font-medium rounded-lg px-3 py-2 transition hover:bg-coconutWhite hover:text-blackCurrant"
-              >
-                Coming Soon
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/profile"
-                className="text-coconutWhite text-xl font-medium rounded-lg px-3 py-2 transition hover:bg-coconutWhite hover:text-blackCurrant"
-              >
-                Profile
-              </Link>
-            </li>
-          </ul>
-        )}
+                <Home size={18} />
+                <span>Home</span>
+              </Button>
+            </Link>
+          </div> */}
+        </div>
 
-        {/* TODO User Menu */}
-        {/* {isLoggedIn && ( */}
+        {/* Search Bar */}
+        <div
+          className={`relative mx-4 hidden w-full max-w-md md:flex ${isSearchFocused ? "ring-2 ring-primary" : ""}`}
+        >
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+            <Search size={18} className="text-muted-foreground" />
+          </div>
+          <Input
+            type="search"
+            placeholder="Search Stocks..."
+            className="w-full pl-10"
+            onFocus={() => setIsSearchFocused(true)}
+            onBlur={() => setIsSearchFocused(false)}
+          />
+        </div>
+
+        {/* User Actions */}
+        <div className="flex items-center gap-2">
+          {/* Notifications */}
           <DropdownMenu>
-          <div className="relative translate-x-[-100px]">
-            <DropdownMenuTrigger asChild>
-              <Button variant="secondary" className="p-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 448 512"
-                  className="h-8 w-8 text-coconutWhite"
-                >
-                  <path
-                    fill="#c5ff00"
-                    d="M304 128a80 80 0 1 0 -160 0 80 80 0 1 0 160 0zM96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM49.3 464l349.5 0c-8.9-63.3-63.3-112-129-112l-91.4 0c-65.7 0-120.1 48.7-129 112zM0 482.3C0 383.8 79.8 304 178.3 304l91.4 0C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7L29.7 512C13.3 512 0 498.7 0 482.3z"
-                  />
-                </svg>
+            <DropdownMenuTrigger className="hidden md:flex" asChild>
+              <Button variant="ghost" size="icon" className="relative">
+                <Bell size={20} />
+                {notificationCount > 0 && (
+                  <Badge className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center p-0 text-xs">
+                    {notificationCount > 9 ? "9+" : notificationCount}
+                  </Badge>
+                )}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="bg-coolGrey">
+            <DropdownMenuContent align="end">
               <DropdownMenuItem>
-                <Link href="/comingsoon" className="w-full text-blackCurrant">
-                  Settings
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Link href="/comingsoon" className="w-full text-blackCurrant">
-                  Technical Support
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <button
-                  onClick={() => {
-                    // Handle logout logic
-                    setIsLoggedIn(false);
-                  }}
-                  className="w-full text-left text-blackCurrant"
-                >
-                  Log Out
-                </button>
+                <div className="flex flex-col">
+                  <span className="font-medium">Notifications</span>
+                  {notificationCount === 0 ? (
+                    <span className="text-sm text-muted-foreground">
+                      No new notifications
+                    </span>
+                  ) : (
+                    <span className="text-sm text-muted-foreground">
+                      You have {notificationCount} new notifications
+                    </span>
+                  )}
+                </div>
               </DropdownMenuItem>
             </DropdownMenuContent>
-            </div>
           </DropdownMenu>
-      </nav>
-    </div>
+
+          {/* Profile */}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="hidden md:flex" asChild>
+              <Button variant="ghost" size="icon">
+                <User size={20} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>
+                <div className="flex flex-col">
+                  <span className="font-medium">{username}</span>
+                  <span className="text-sm text-muted-foreground">
+                    View profile
+                  </span>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuItem>Logout</DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <ModeToggle className="mt-2 w-full" />
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Mobile Menu */}
+          <div className="md:hidden">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu size={20} />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right">
+                <div className="flex h-full flex-col">
+                  <div className="mb-6 flex items-center justify-between">
+                    <Logo />
+                    <SheetClose asChild>
+                      <Button variant="ghost" size="icon">
+                        <X size={20} />
+                        <span className="sr-only">Close</span>
+                      </Button>
+                    </SheetClose>
+                  </div>
+
+                  {/* Mobile Search */}
+                  <div className="relative mb-6">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                      <Search size={18} className="text-muted-foreground" />
+                    </div>
+                    <Input
+                      type="search"
+                      placeholder="Search..."
+                      className="w-full pl-10"
+                    />
+                  </div>
+
+                  {/* Mobile Navigation */}
+                  <div className="space-y-4">
+                    <Link
+                      href="/"
+                      className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
+                    >
+                      <Home size={20} />
+                      <span>Home</span>
+                    </Link>
+                    <Link
+                      href="/profile"
+                      className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
+                    >
+                      <User size={20} />
+                      <span>Profile</span>
+                    </Link>
+                    <Link
+                      href="/notifications"
+                      className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
+                    >
+                      <Bell size={20} />
+                      <span>Notifications</span>
+                      {notificationCount > 0 && (
+                        <Badge>
+                          {notificationCount > 9 ? "9+" : notificationCount}
+                        </Badge>
+                      )}
+                    </Link>
+                    <ModeToggle className="mt-2 w-full" />
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+      </div>
+    </nav>
   );
 };
 

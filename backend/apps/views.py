@@ -5,8 +5,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.http import StreamingHttpResponse, JsonResponse
-from .models import User, Profile, ProfileCompanyPreference, ChatSession, ChatMessage
-from .serializers import ProfileSerializer, CompanyPreferenceSerializer, ChatMessageSerializer
+from .models import User, Profile, ChatSession, ChatMessage
+from .serializers import ChatMessageSerializer
 
 import os
 import json
@@ -64,9 +64,10 @@ def chatbot_query(request, *args, **kwargs):
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
      
-    messages = request_data.get("messages")
+    messages = request_data.get("content")
 
     # Create new session if session_id is None
+    # TODO: generate session title from first message of new session and save it to the database
     if not session_id:
         new_session_resp = start_chat_session(request._request)  # Ensure body isn't read twice
         data = json.loads(new_session_resp.content.decode('utf-8'))
@@ -87,7 +88,7 @@ def chatbot_query(request, *args, **kwargs):
     # Save user prompt to database (after ensuring messages exist)
     chat_message = ChatMessage.objects.create(
         session=session,
-        sender=session.user.email,
+        role="user",
         content=messages[0].get("content", "")
     )
 
@@ -120,7 +121,7 @@ def chatbot_query(request, *args, **kwargs):
         """ Save full response after streaming is done """
         ChatMessage.objects.create(
             session=session,
-            sender="Aisina",
+            role="assistant",
             content="".join(ai_response)  # ✅ Save full response
         )
     
@@ -128,99 +129,8 @@ def chatbot_query(request, *args, **kwargs):
     response = StreamingHttpResponse(generate(), content_type="text/plain; charset=utf-8")
     
     response.close = on_close   # Call `on_close()` after streaming completes
-    
-    # Set CORS headers    
-    response["Access-Control-Allow-Origin"] = "http://localhost:3000"
-    response["Access-Control-Allow-Credentials"] = "true"
 
     return response
-
-
-## 2. User Profile Endpoints ##
-# Get or Update User Profile
-@swagger_auto_schema(methods=['get', 'put'], tags=['User profile'])
-@api_view(['GET', 'PUT'])
-def get_or_update_user_profile(request, profile_id):
-    """
-    Retrieve or update the user profile associated with the given profile ID.
-
-    GET: Returns user profile details.
-    PUT: Partially updates the specified profile fields.
-    """
-    
-    try:
-        profile = Profile.objects.get(id=profile_id)
-    except Profile.DoesNotExist:
-        return Response({"error": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
-
-    if request.method == 'GET':
-        serializer = ProfileSerializer(profile)
-        return Response(serializer.data)
-
-    elif request.method == 'PUT':
-        serializer = ProfileSerializer(profile, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-# List or Create Company Preferences
-@swagger_auto_schema(methods=['get', 'post'], tags=['company_preferences'])
-@api_view(['GET', 'POST'])
-def list_or_create_company_preferences(request, profile_id):
-    """
-    List or create company preferences for a specific user profile.
-
-    GET: Returns a list of companies the user prefers, based on their profile.
-    POST: Adds a new company preference linked to the profile.
-    """
-    
-    try:
-        profile = Profile.objects.get(id=profile_id)
-    except Profile.DoesNotExist:
-        return Response({"error": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
-
-    if request.method == 'GET':
-        preferences = ProfileCompanyPreference.objects.filter(profile=profile)
-        serializer = CompanyPreferenceSerializer(preferences, many=True)
-        return Response(serializer.data)
-
-    elif request.method == 'POST':
-        request.data['profile'] = profile_id  # Ensure the profile ID is included
-        serializer = CompanyPreferenceSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-# Update or Delete a Company Preference
-@swagger_auto_schema(methods=['put', 'delete'], tags=['company_preferences'])
-@api_view(['PUT', 'DELETE'])
-def update_or_delete_company_preference(request, profile_id, preference_id):
-    """
-    Update or delete a specific company preference by preference ID.
-
-    PUT: Modifies the selected preference.
-    DELETE: Removes the preference from the user profile.
-    """
-    
-    try:
-        preference = ProfileCompanyPreference.objects.get(id=preference_id, profile_id=profile_id)
-    except ProfileCompanyPreference.DoesNotExist:
-        return Response({"error": "Preference not found"}, status=status.HTTP_404_NOT_FOUND)
-
-    if request.method == 'PUT':
-        serializer = CompanyPreferenceSerializer(preference, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-    elif request.method == 'DELETE':
-        preference.delete()
-        return Response({"message": "Preference deleted"}, status=status.HTTP_204_NO_CONTENT)
     
     
 # Start a New Chat Session
@@ -269,7 +179,8 @@ def get_chat_history(request, session_id):
     messages_data = []
     for message in messages:
         messages_data.append({
-            'sender': message.sender,
+            "id":message.id,
+            'role': message.role,
             'content': message.content,
             'timestamp': message.timestamp
         })
