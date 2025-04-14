@@ -1,10 +1,3 @@
-import { Chatbot } from "@/components/chatbot/chatbot";
-
 export default function Dashboard() {
-  return (
-    <div>
-      Dashboard
-      <Chatbot />
-    </div>
-  );
+  return <div className="bg-transparent">Dashboard</div>;
 }

@@ -36,7 +36,7 @@ export function ChatHistory() {
             <ConversationItem
               key={item.session_id}
               id={item.session_id}
-              title={`Conversation ${index}`}
+              title={`Conversation ${index + 1}`}
               date={item.created_at.toString()}
             />
           ))}

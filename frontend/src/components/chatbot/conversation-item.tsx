@@ -12,6 +12,11 @@ type ConversationItemProps = Readonly<{
 
 export function ConversationItem({ id, title, date }: ConversationItemProps) {
   const { changeSession, messages, setShowHistory } = useChatbot();
+  const friendlyDate = new Date(date).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
   return (
     <div
       key={id}
@@ -24,7 +29,7 @@ export function ConversationItem({ id, title, date }: ConversationItemProps) {
     >
       <div>
         <div className="font-medium">{title}</div>
-        <div className="text-sm text-muted-foreground">{date}</div>
+        <div className="text-sm text-muted-foreground">{friendlyDate}</div>
       </div>
       <Button
         variant={"ghost"}
