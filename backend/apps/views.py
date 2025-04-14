@@ -5,13 +5,16 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.http import StreamingHttpResponse, JsonResponse
-from .models import User, Profile, ProfileCompanyPreference, ChatSession, ChatMessage
-from .serializers import ProfileSerializer, CompanyPreferenceSerializer, ChatMessageSerializer
+from .models import User, Profile, ChatSession, ChatMessage
+from .serializers import ChatMessageSerializer
 
 import os
 import json
 from groq import Groq
 from dotenv import load_dotenv
+
+# openapi docs
+from drf_yasg.utils import swagger_auto_schema
 
 
 SYSTEM_PROMPT = """
@@ -43,11 +46,15 @@ def transform_messages(messages):
             transformed.append({"role": role, "content": content})
     return transformed
 
-
+@swagger_auto_schema(method='post', tags=['Chatbot'])
 @api_view(['POST'])
 def chatbot_query(request, *args, **kwargs):
     """
     Process a user query and stream a response from the Groq API.
+
+    If no session ID is provided, a new chat session is automatically created.
+    User messages are logged and used to build a context-aware AI response, 
+    streamed back to the client in real-time.
     """
     session_id = kwargs.get('session_id')
 
@@ -57,9 +64,10 @@ def chatbot_query(request, *args, **kwargs):
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
      
-    messages = request_data.get("messages")
+    messages = request_data.get("content")
 
     # Create new session if session_id is None
+    # TODO: generate session title from first message of new session and save it to the database
     if not session_id:
         new_session_resp = start_chat_session(request._request)  # Ensure body isn't read twice
         data = json.loads(new_session_resp.content.decode('utf-8'))
@@ -121,80 +129,21 @@ def chatbot_query(request, *args, **kwargs):
     response = StreamingHttpResponse(generate(), content_type="text/plain; charset=utf-8")
     
     response.close = on_close   # Call `on_close()` after streaming completes
-    
-    # Set CORS headers    
-    response["Access-Control-Allow-Origin"] = "http://localhost:3000"
-    response["Access-Control-Allow-Credentials"] = "true"
 
     return response
-
-
-## 2. User Profile Endpoints ##
-# Get or Update User Profile
-@api_view(['GET', 'PUT'])
-def get_or_update_user_profile(request, profile_id):
-    try:
-        profile = Profile.objects.get(id=profile_id)
-    except Profile.DoesNotExist:
-        return Response({"error": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
-
-    if request.method == 'GET':
-        serializer = ProfileSerializer(profile)
-        return Response(serializer.data)
-
-    elif request.method == 'PUT':
-        serializer = ProfileSerializer(profile, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-# List or Create Company Preferences
-@api_view(['GET', 'POST'])
-def list_or_create_company_preferences(request, profile_id):
-    try:
-        profile = Profile.objects.get(id=profile_id)
-    except Profile.DoesNotExist:
-        return Response({"error": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
-
-    if request.method == 'GET':
-        preferences = ProfileCompanyPreference.objects.filter(profile=profile)
-        serializer = CompanyPreferenceSerializer(preferences, many=True)
-        return Response(serializer.data)
-
-    elif request.method == 'POST':
-        request.data['profile'] = profile_id  # Ensure the profile ID is included
-        serializer = CompanyPreferenceSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-# Update or Delete a Company Preference
-@api_view(['PUT', 'DELETE'])
-def update_or_delete_company_preference(request, profile_id, preference_id):
-    try:
-        preference = ProfileCompanyPreference.objects.get(id=preference_id, profile_id=profile_id)
-    except ProfileCompanyPreference.DoesNotExist:
-        return Response({"error": "Preference not found"}, status=status.HTTP_404_NOT_FOUND)
-
-    if request.method == 'PUT':
-        serializer = CompanyPreferenceSerializer(preference, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-    elif request.method == 'DELETE':
-        preference.delete()
-        return Response({"message": "Preference deleted"}, status=status.HTTP_204_NO_CONTENT)
     
     
 # Start a New Chat Session
+@swagger_auto_schema(method='post', tags=['Chat history'])
 @api_view(['POST'])
 def start_chat_session(request):
+    """
+    Start a new chat session for the specified user and profile.
+
+    Requires `user_uuid` and `profile_uuid` in the request body. 
+    Returns a session ID for ongoing conversation context.
+    """
+
     try:
         user_uuid = request.data.get('user_uuid')  # Get user UUID from request
         profile_uuid = request.data.get('profile_uuid')  # Get profile UUID from request
@@ -212,8 +161,15 @@ def start_chat_session(request):
     
     
 # Retrieve Chat Session History
+@swagger_auto_schema(method='get', tags=['Chat history'])
 @api_view(['GET'])
 def get_chat_history(request, session_id):
+    """
+    Retrieve all messages in a specific chat session by session ID.
+
+    Messages are returned in chronological order to preserve context.
+    """
+    
     session = get_object_or_404(ChatSession, id=session_id)
 
     # Retrieve all messages in the chat session
@@ -233,6 +189,7 @@ def get_chat_history(request, session_id):
 
 
 # Retrieve all chat sessions
+@swagger_auto_schema(method='get', tags=['Chat history'])
 @api_view(['GET'])
 def get_all_chat_sessions(request, user_id):
     """
@@ -254,6 +211,7 @@ def get_all_chat_sessions(request, user_id):
 
 
 # Delete a specific chat session
+@swagger_auto_schema(method='delete', tags=['Chat history'])
 @api_view(['DELETE'])
 def delete_chat_session(request, session_id):
     """

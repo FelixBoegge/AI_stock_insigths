@@ -6,7 +6,11 @@ WORKDIR /app
 
 # Copy and install dependencies
 COPY requirements.txt requirements.txt
+RUN pip install --upgrade pip setuptools wheel
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Freeze installed packages to a lock file (optional but useful)
+RUN pip freeze > requirements.lock.txt
 
 # Copy project files
 COPY . .

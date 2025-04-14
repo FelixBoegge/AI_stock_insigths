@@ -23,6 +23,8 @@ INSTALLED_APPS = [
     "django.contrib.admin",
     "rest_framework",  # Make sure Django REST framework is installed for API endpoints
     'apps',  # Your app should be included here, replace with actual app name if needed
+    'drf_yasg',  # Optional: for API documentation
+    'corsheaders',  # Optional: for handling CORS if your frontend is on a different domain
 ]
 
 MIDDLEWARE = [
@@ -33,6 +35,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'corsheaders.middleware.CorsMiddleware',  # Optional: if using CORS
 ]
 
 ROOT_URLCONF = 'backend.urls'
@@ -111,6 +114,12 @@ REST_FRAMEWORK = {
 }
 
 # Add other optional settings here as necessary, such as logging, CORS, etc.
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",  # Frontend running locally
+]
+CORS_ALLOW_CREDENTIALS = True
+
+
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
