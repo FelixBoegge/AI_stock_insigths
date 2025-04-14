@@ -22,7 +22,6 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 export default function Home() {
   const { messages, input, handleInputChange, handleSubmit, stop, append } =
     useChat({
-      // change to whatever backend endpoint for chat is
       api: "http://localhost:8000/api/chatbot/query",
       streamProtocol: "text",
     });
