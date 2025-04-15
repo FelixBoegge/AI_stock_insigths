@@ -1,4 +1,3 @@
-import Navbar from "@/components/Layout";
 import React from "react";
 
 export default function LandingPageLayout({
@@ -6,10 +5,5 @@ export default function LandingPageLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <>
-      <Navbar />
-      {children}
-    </>
-  );
+  return <>{children}</>;
 }
