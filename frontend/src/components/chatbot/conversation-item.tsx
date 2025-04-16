@@ -24,7 +24,6 @@ export function ConversationItem({ id, title, date }: ConversationItemProps) {
       onClick={() => {
         setShowHistory(false);
         changeSession(id);
-        console.log(JSON.stringify(messages));
       }}
     >
       <div>

@@ -64,8 +64,9 @@ def chatbot_query(request, *args, **kwargs):
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
      
-    messages = request_data.get("content")
-
+    # Get the entire message history sent from frontend
+    message_history = request_data.get("messages", [])
+    
     # Create new session if session_id is None
     # TODO: generate session title from first message of new session and save it to the database
     if not session_id:
@@ -78,29 +79,52 @@ def chatbot_query(request, *args, **kwargs):
     # Get or create session
     session = get_object_or_404(ChatSession, id=session_id)
 
-    # If messages are not provided, use 'question' and 'context' to form a single message.
-    if messages is None:
+    # Extract just the latest user message
+    latest_user_message = None
+    for msg in reversed(message_history):
+        if msg.get("role") == "user":
+            latest_user_message = msg
+            break
+    
+    # If no message history or no user message found, fall back to legacy format
+    if not latest_user_message:
+        content = request_data.get("content")
         question = request_data.get("question", "")
         context = request_data.get("context", "")
-        user_message = {"role": "user", "content": f"{question} {context}"}
-        messages = [user_message]
+        
+        if content:
+            latest_user_message = {"role": "user", "content": content}
+        else:
+            latest_user_message = {"role": "user", "content": f"{question} {context}"}
+        
+        # Use just this message if no history
+        message_history = [latest_user_message]
 
-    # Save user prompt to database (after ensuring messages exist)
+    # Save the latest user message to the database
     chat_message = ChatMessage.objects.create(
         session=session,
         role="user",
-        content=messages[0].get("content", "")
+        content=latest_user_message.get("content", "")
     )
 
-    # Prepend the system prompt to ensure proper instruction context.
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + messages
-    transformed_messages = transform_messages(messages)
-
+    # Prepare messages for the API - use system prompt + full message history
+    api_messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    
+    # Filter out any parts field from messages (if present) and simplify to role/content
+    cleaned_messages = []
+    for msg in message_history:
+        cleaned_messages.append({
+            "role": msg.get("role"),
+            "content": msg.get("content", "")
+        })
+    
+    api_messages.extend(cleaned_messages)
+    
     try:
-        # Call Groq's streaming chat endpoint
+        # Call Groq's streaming chat endpoint with the complete conversation history
         stream = client.chat.completions.create(
             model="llama3-8b-8192",
-            messages=transformed_messages,
+            messages=api_messages,
             temperature=0.7,
             stream=True,
         )
@@ -131,7 +155,6 @@ def chatbot_query(request, *args, **kwargs):
     response.close = on_close   # Call `on_close()` after streaming completes
 
     return response
-    
     
 # Start a New Chat Session
 @swagger_auto_schema(method='post', tags=['Chat history'])
