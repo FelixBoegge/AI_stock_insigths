@@ -22,7 +22,6 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 export default function Home() {
   const { messages, input, handleInputChange, handleSubmit, stop, append } =
     useChat({
-      // change to whatever backend endpoint for chat is
       api: "http://localhost:8000/api/chatbot/query",
       streamProtocol: "text",
     });
@@ -32,7 +31,6 @@ export default function Home() {
 
   return (
     <main className="min-h-dvh">
-      {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-background to-secondary/100 px-6 pb-16 pt-24 sm:pt-32">
         <div className="bg-grid-white/10 absolute inset-0" />
         <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />

@@ -18,7 +18,9 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 
 ### Endpoint development
 
-- add OpenAPI (Swagger) documentation
+- CORS settings
+- add example input output on API documentation
+- groq api call to extract user query requirements
 - integrate yahoo finance data to AI prompt construction
 - User Authentication and creation -- then fix the delete session endpoint
 - Add a ChatSession summary via LLM, change ChatSession Model to store this
@@ -102,6 +104,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 │   │   ├── apps.py        # App configurations
 │   │   ├── company_views.py # Company-related views
 │   │   ├── models.py      # Database models
+│   │   ├── profile_views.py # profile-related views
 │   │   ├── serializers.py # API serializers
 │   │   ├── urls.py        # App-specific URL routing
 │   │   ├── views.py       # Main views for APIs
@@ -111,6 +114,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 │   ├── backend/           # Django project settings directory
 │   │   ├── __init__.py
 │   │   ├── settings.py    # Django settings
+│   │   ├── swagger.py     # Swagger documentation settings
 │   │   ├── urls.py        # Root URL configuration
 │   │   ├── wsgi.py        # WSGI entry point
 │   ├── manage.py          # Django management script
@@ -125,6 +129,8 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 ## API Endpoints
 
 Please refer to the [ERD diagram document](https://fdmgroup.sharepoint.com/:w:/s/POD14/EedO4Z4kX_FMtHOdsUrO54IBCdeQmajNTDqZnssb_dKrNQ?e=Cia9BV) and the [postman collection](https://www.postman.com/interstellar-firefly-100489/aisi-public/) for examples.
+
+Endpoint documentations are also available at `http://localhost:8000/swagger/` or `http://localhost:8000/redoc/`
 
 All endpoints starts with a prefix `api/`. You can edit the prefix in `backend/urls.py`.
 

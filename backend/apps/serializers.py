@@ -19,4 +19,4 @@ class CompanyPreferenceSerializer(serializers.ModelSerializer):
 class ChatMessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChatMessage
-        fields = ['sender', 'content', 'timestamp']
+        fields = ['role', 'content', 'timestamp']
