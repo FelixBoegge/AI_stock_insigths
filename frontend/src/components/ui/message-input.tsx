@@ -17,6 +17,7 @@ interface MessageInputBaseProps
   stop?: () => void;
   isGenerating: boolean;
   enableInterrupt?: boolean;
+  children?: React.ReactNode;
 }
 
 interface MessageInputWithoutAttachmentProps extends MessageInputBaseProps {
@@ -41,6 +42,7 @@ export function MessageInput({
   stop,
   isGenerating,
   enableInterrupt = true,
+  children,
   ...props
 }: MessageInputProps) {
   const [isDragging, setIsDragging] = useState(false);
@@ -173,6 +175,7 @@ export function MessageInput({
         onKeyDown={onKeyDown}
         className={cn(
           "z-10 w-full grow resize-none rounded-xl border border-input bg-background p-3 pr-24 text-sm ring-offset-background transition-[border] placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+          children && "pb-[3rem]",
           showFileList && "pb-16",
           className,
         )}
@@ -209,6 +212,8 @@ export function MessageInput({
         </div>
       )}
 
+      <div className="absolute bottom-2 right-2 z-30">{children}</div>
+
       <div className="absolute right-3 top-3 z-20 flex gap-2">
         {props.allowAttachments && (
           <Button
@@ -225,6 +230,7 @@ export function MessageInput({
             <Paperclip className="h-4 w-4" />
           </Button>
         )}
+
         {isGenerating && stop ? (
           <Button
             type="button"

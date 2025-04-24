@@ -13,6 +13,7 @@ import { Input } from "../ui/input";
 import { Skeleton } from "../ui/skeleton";
 import { useChatSessions } from "@/hooks/data/use-chat-sessions";
 import LoadingChats from "./loding-chats";
+import { ProfileSelector } from "../profiles/profile-selector";
 
 const mockHistoryItems = [1, 2, 3, 5, 6, 7, 8, 9, 10].map((item) => ({
   id: item,
@@ -33,6 +34,10 @@ export function FullScreenChat() {
     isLoadingChat,
     changeSession,
   } = useChatbot();
+
+  const handleProfileSelect = (profileId: string) => {
+    console.log("Selected profile:", profileId);
+  };
 
   const {
     data: sessions,
@@ -143,10 +148,12 @@ export function FullScreenChat() {
                     <MessageInput
                       value={input}
                       onChange={handleInputChange}
-                      allowAttachments={false}
                       stop={stop}
+                      allowAttachments={false}
                       isGenerating={isTyping}
-                    />
+                    >
+                      <ProfileSelector onProfileSelect={handleProfileSelect} />
+                    </MessageInput>
                   )}
                 </ChatForm>
               </ChatContainer>

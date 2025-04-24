@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ThemeProvider } from "./theme-provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
 const queryClient = new QueryClient();
 export default function Providers({
   children,
@@ -24,6 +25,7 @@ export default function Providers({
           disableTransitionOnChange
         >
           {children}
+          <Toaster />
         </ThemeProvider>
       </QueryClientProvider>
     );
