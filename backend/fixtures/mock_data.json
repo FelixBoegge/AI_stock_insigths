@@ -100,7 +100,7 @@
 		"pk": "e530ad2c-8b9a-4b56-a572-dc8f4e96b4cf",
 		"fields": {
 			"session": "e41eecff-d9d6-4642-8a07-dc5b5649acdf",
-			"sender": "John Doe",
+			"role": "user",
 			"content": "Hello, how are you?",
 			"timestamp": "2025-03-25T12:05:00Z"
 		}
@@ -110,7 +110,7 @@
 		"pk": "c0178e42-f5fd-4c5d-bfbf-651bf2f014a6",
 		"fields": {
 			"session": "e41eecff-d9d6-4642-8a07-dc5b5649acdf",
-			"sender": "Jane Smith",
+			"role": "assistant",
 			"content": "I'm doing well, thank you! How about you?",
 			"timestamp": "2025-03-25T12:06:00Z"
 		}
@@ -120,7 +120,7 @@
 		"pk": "9b51d03d-8f76-4f56-87ea-e8f56e5ac213",
 		"fields": {
 			"session": "a621a09d-dae7-4e64-a017-bba82d773a5e",
-			"sender": "John Doe",
+			"role": "user",
 			"content": "Hey, are we still on for the meeting?",
 			"timestamp": "2025-03-25T14:10:00Z"
 		}
