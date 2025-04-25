@@ -1,7 +1,7 @@
 import React from "react";
 
 import { Chatbot } from "@/components/chatbot/chatbot";
-import Navbar from "@/components/navbar";
+import Navbar from "@/components/nav";
 
 export default function layout({
   children,
