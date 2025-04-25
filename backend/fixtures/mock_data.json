@@ -17,6 +17,9 @@
     "fields": {
       "user": "00000000-0000-0000-0000-000000000000",
       "profile_name": "John's Work Profile",
+      "location": "New York",
+      "risk_appetite": "high",
+      "investment_time_horizon": "short",
       "created_at": "2025-03-25T12:00:00Z",
       "updated_at": "2025-03-25T12:00:00Z"
     }
@@ -27,6 +30,9 @@
     "fields": {
       "user": "00000000-0000-0000-0000-000000000000",
       "profile_name": "John's Freelance Profile",
+      "location": "Lisbon",
+      "risk_appetite": "low",
+      "investment_time_horizon": "long",
       "created_at": "2025-03-25T12:00:00Z",
       "updated_at": "2025-03-25T12:00:00Z"
     }
