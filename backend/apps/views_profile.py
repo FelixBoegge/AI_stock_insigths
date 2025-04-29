@@ -4,7 +4,8 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
-from django.shortcuts import get_object_or_404
+
+from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 
 from .models import User, Profile, ProfileCompanyPreference
@@ -15,35 +16,42 @@ class ProfileView(APIView):
 
     # Get all Profiles for a specific User
     @swagger_auto_schema(
-        operation_summary="Get all profiles of a user",
+        operation_summary="Get all profiles of a particular user.",
         operation_description="""
         Retrieve all investment profiles associated with a specific user.
 
         > 🔒 **Authentication Note:**  
-        > For now, the user ID must be explicitly included in the request body.  
-        > In future implementations, this will be handled via authentication mechanisms.
+        > In the current setup, the user ID must be passed as part of the URL path (e.g., `/api/profiles/<user_id>/`).  
+        > This will be replaced with authenticated user resolution in future implementations.
 
-        ### 📝 Request Format
+        ### 📝 Example Request
 
-        Pass the user ID as a JSON object in the request body:
+        `GET /api/profiles/{user_id}/`
 
-        ```json
-        {
-        "user": "Required – User ID as a string"
-        }
-        ```
+        ### 🔁 Response
+
+        Returns a list of profile objects for the specified user.
         """,
-        tags=["Profiles"],
-        responses={200: ProfileSerializer(many=True),
-                   404: "Not Found – Profile with the given ID does not exist."},
+        tags=["Profile"],
+        manual_parameters=[
+            openapi.Parameter(
+                name="user_id",
+                in_=openapi.IN_PATH,
+                description="The ID of the user whose profiles you want to retrieve.",
+                type=openapi.TYPE_STRING,
+                required=True
+            ),
+        ],
+        responses={
+            200: ProfileSerializer(many=True),
+            404: "Not Found – User with the given ID does not exist."
+        }
     )
-    def get(self, request):
-        user_id = request.data.get("user")
-        print(user_id)
+    def get(self, request, user_id):
         try:
             user = User.objects.get(id=user_id)
         except User.DoesNotExist:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": f"User with ID:{user_id} not found"}, status=status.HTTP_404_NOT_FOUND)
 
         profiles = Profile.objects.filter(user=user)
         serializer = ProfileSerializer(profiles, many=True)
@@ -51,7 +59,7 @@ class ProfileView(APIView):
 
     # Create a Profile
     @swagger_auto_schema(
-        operation_summary="Create a new profile",
+        operation_summary="Create a new profile for a particular user.",
         operation_description="""
         Create a new investment profile for a user.
 
@@ -63,10 +71,10 @@ class ProfileView(APIView):
 
         ```json
         {
-        "profile_name": "Optional",
-        "location": "Optional",
-        "risk_appetite": "Optional",
-        "investment_time_horizon": "Optional",
+        "profile_name": String,
+        "location": String,
+        "risk_appetite": String,
+        "investment_time_horizon": String,
         "esg_preferences": "Optional",
         "stock_types": "Optional",
         "user": "Required – User ID as string"
@@ -76,8 +84,21 @@ class ProfileView(APIView):
         Only the user field is required at this stage.   
         'Created-at' and 'updated-at' fields will automatically added to the object.
         """,
-        request_body=ProfileSerializer,
-        tags=["Profiles"],
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=["user", "profile_name", "location",
+                      "risk_appetite", "investment_time_horizon"],
+            properties={
+                'user': openapi.Schema(type=openapi.TYPE_STRING),
+                'profile_name': openapi.Schema(type=openapi.TYPE_STRING),
+                'location': openapi.Schema(type=openapi.TYPE_STRING),
+                'risk_appetite': openapi.Schema(type=openapi.TYPE_STRING),
+                'investment_time_horizon': openapi.Schema(type=openapi.TYPE_STRING),
+                'esg_preferences': openapi.Schema(type=openapi.TYPE_STRING),
+                'stock_types': openapi.Schema(type=openapi.TYPE_STRING),
+            },
+        ),
+        tags=["Profile"],
         responses={201: ProfileSerializer,
                    400: "Bad Request – Validation failed or input was malformed",
                    404: "Not Found – Profile with the given ID does not exist. "},
@@ -87,7 +108,7 @@ class ProfileView(APIView):
         try:
             user = User.objects.get(id=user_id)
         except User.DoesNotExist:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": f"User with ID:{user_id} not found"}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = ProfileSerializer(data=request.data)
         if serializer.is_valid():
@@ -100,7 +121,7 @@ class ProfileDetailView(APIView):
 
     # Update profile by profile ID
     @swagger_auto_schema(
-        operation_summary="Edit a profile",
+        operation_summary="Edit profile by profile ID.",
         operation_description="""
         Update an existing investment profile by its ID.
 
@@ -110,12 +131,12 @@ class ProfileDetailView(APIView):
 
         Provide a JSON object containing **any fields you wish to update**:
 
-        ```json
+       ```json
         {
-        "profile_name": "Optional",
-        "location": "Optional",
-        "risk_appetite": "Optional",
-        "investment_time_horizon": "Optional",
+        "profile_name": String,
+        "location": String,
+        "risk_appetite": String,
+        "investment_time_horizon": String,
         "esg_preferences": "Optional",
         "stock_types": "Optional",
         "user": "Required – Must match the profile's current owner"
@@ -126,7 +147,7 @@ class ProfileDetailView(APIView):
         Partial updates are supported.
         """,
         request_body=ProfileSerializer,
-        tags=["Profiles"],
+        tags=["Profile"],
         responses={200: ProfileSerializer,
                    400: "Bad Request – Validation failed or input was malformed",
                    403: "Forbidden – The profile does not belong to the provided user.",
@@ -136,11 +157,11 @@ class ProfileDetailView(APIView):
         try:
             profile = Profile.objects.get(id=profile_id)
         except Profile.DoesNotExist:
-            return Response({"error": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": f"Profile wit ID:{profile_id} not found"}, status=status.HTTP_404_NOT_FOUND)
 
         # Make sure this user owns the profile
         if str(profile.user.id) != str(request.data.get("user")):
-            return Response({"error": "Not your profile"}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"error": f"You are not the owner of profile with ID:{profile_id}"}, status=status.HTTP_403_FORBIDDEN)
 
         serializer = ProfileSerializer(
             profile, data=request.data, partial=True)
@@ -151,7 +172,7 @@ class ProfileDetailView(APIView):
 
     # Delete profile by profile ID
     @swagger_auto_schema(
-        operation_summary="Delete a profile",
+        operation_summary="Delete profile by profile ID.",
         operation_description="""
         Delete an existing user profile by its unique `profile_id`.
 
@@ -168,7 +189,14 @@ class ProfileDetailView(APIView):
         }
         ```
         """,
-        tags=["Profiles"],
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=["user"],
+            properties={
+                'user': openapi.Schema(type=openapi.TYPE_STRING, description="User ID to confirm profile ownership")
+            },
+        ),
+        tags=["Profile"],
         responses={204: "Profile deleted",
                    403: "Forbidden – The profile does not belong to the provided user.",
                    404: "Not Found – Profile with the given ID does not exist. "}
@@ -177,15 +205,17 @@ class ProfileDetailView(APIView):
         try:
             profile = Profile.objects.get(id=profile_id)
         except Profile.DoesNotExist:
-            return Response({"error": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": f"Profile with ID:{profile_id} not found"}, status=status.HTTP_404_NOT_FOUND)
 
         # Make sure this user owns the profile
         if str(profile.user.id) != str(request.data.get("user")):
-            return Response({"error": "Not your profile"}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"error": f"You are not the owner of profile with ID:{profile_id}"}, status=status.HTTP_403_FORBIDDEN)
 
         profile.delete()
-        return Response({"message": "Profile deleted"}, status=status.HTTP_204_NO_CONTENT)
+        return Response({"message": f"Profile with ID:{profile_id} deleted"}, status=status.HTTP_204_NO_CONTENT)
 
+
+# -------------------------------------------------------------------------------------------------------------------------------------------
 
 # Get or Update User Profile
 @swagger_auto_schema(methods=['get', 'put'], tags=['User profile'])

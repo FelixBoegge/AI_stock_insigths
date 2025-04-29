@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Profile, ProfileCompanyPreference, ChatMessage
+from .models import Profile, ProfileCompanyPreference, ChatMessage, ChatSession
 
 
 class ChatbotQuerySerializer(serializers.Serializer):
@@ -26,4 +26,12 @@ class CompanyPreferenceSerializer(serializers.ModelSerializer):
 class ChatMessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChatMessage
-        fields = ['sender', 'content', 'timestamp']
+        fields = ['id', 'session', 'sender', 'content', 'timestamp']
+        read_only_fields = ['id', 'timestamp']
+
+
+class ChatSessionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ChatSession
+        fields = ['id', 'profile', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'profile', 'created_at', 'updated_at']
