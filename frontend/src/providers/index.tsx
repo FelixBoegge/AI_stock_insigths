@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { ThemeProvider } from "./theme-provider";
-
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+const queryClient = new QueryClient();
 export default function Providers({
   children,
 }: Readonly<{
@@ -15,13 +17,16 @@ export default function Providers({
   }, []);
   if (isClient)
     return (
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="system"
-        enableSystem
-        disableTransitionOnChange
-      >
-        {children}
-      </ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster />
+        </ThemeProvider>
+      </QueryClientProvider>
     );
 }
