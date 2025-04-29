@@ -9,7 +9,7 @@ urlpatterns = [
          views.chatbot_query, name='chatbot-query-session'),
 
     # User Profile Endpoints
-    path('v1/profile/', profile_views.ProfileView.as_view(),
+    path('v1/profile', profile_views.ProfileView.as_view(),
          name='profile-list-create'),
     path('v1/profile/<uuid:profile_id>/',
          profile_views.ProfileDetailView.as_view(), name='profile-edit-delete'),
