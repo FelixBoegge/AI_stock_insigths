@@ -26,14 +26,13 @@ class CompanyPreferenceSerializer(serializers.ModelSerializer):
 class ChatMessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChatMessage
-
-
-fields = ['id', 'session', 'role', 'content', 'timestamp']
-read_only_fields = ['id', 'timestamp']
+        fields = ['id', 'session', 'role', 'content', 'timestamp']
+        read_only_fields = ['id', 'timestamp']
 
 
 class ChatSessionSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChatSession
-        fields = ['id', 'profile', 'created_at', 'updated_at']
-        read_only_fields = ['id', 'profile', 'created_at', 'updated_at']
+        fields = ['id', 'profile', 'user', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'profile',
+                            'user', 'created_at', 'updated_at']

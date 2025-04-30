@@ -80,8 +80,7 @@ class ProfileView(APIView):
         "user": "Required – User ID as string"
         }
         ```
-        
-        Only the user field is required at this stage.   
+         
         'Created-at' and 'updated-at' fields will automatically added to the object.
         """,
         request_body=openapi.Schema(
@@ -103,8 +102,7 @@ class ProfileView(APIView):
                    400: "Bad Request – Validation failed or input was malformed",
                    404: "Not Found – Profile with the given ID does not exist. "},
     )
-    def post(self, request):
-        user_id = request.data.get("user")
+    def post(self, request, user_id):
         try:
             user = User.objects.get(id=user_id)
         except User.DoesNotExist:
@@ -143,9 +141,17 @@ class ProfileDetailView(APIView):
         }
         ```
         
-        You can include one or more fields; all are optional except user, which is required to validate ownership.
         Partial updates are supported.
         """,
+        manual_parameters=[
+            openapi.Parameter(
+                name="profile_id",
+                in_=openapi.IN_PATH,
+                description="The ID of the profile to update/delete.",
+                type=openapi.TYPE_STRING,
+                required=True
+            ),
+        ],
         request_body=ProfileSerializer,
         tags=["Profile"],
         responses={200: ProfileSerializer,
@@ -157,7 +163,7 @@ class ProfileDetailView(APIView):
         try:
             profile = Profile.objects.get(id=profile_id)
         except Profile.DoesNotExist:
-            return Response({"error": f"Profile wit ID:{profile_id} not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": f"Profile with ID:{profile_id} not found"}, status=status.HTTP_404_NOT_FOUND)
 
         # Make sure this user owns the profile
         if str(profile.user.id) != str(request.data.get("user")):
@@ -167,7 +173,7 @@ class ProfileDetailView(APIView):
             profile, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     # Delete profile by profile ID
@@ -189,6 +195,15 @@ class ProfileDetailView(APIView):
         }
         ```
         """,
+        manual_parameters=[
+            openapi.Parameter(
+                name="profile_id",
+                in_=openapi.IN_PATH,
+                description="The ID of the profile to update/delete.",
+                type=openapi.TYPE_STRING,
+                required=True
+            ),
+        ],
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             required=["user"],
@@ -212,7 +227,7 @@ class ProfileDetailView(APIView):
             return Response({"error": f"You are not the owner of profile with ID:{profile_id}"}, status=status.HTTP_403_FORBIDDEN)
 
         profile.delete()
-        return Response({"message": f"Profile with ID:{profile_id} deleted"}, status=status.HTTP_204_NO_CONTENT)
+        return Response({"message": f"Profile with ID:{profile_id} deleted"}, status=status.HTTP_200_OK)
 
 
 # -------------------------------------------------------------------------------------------------------------------------------------------
