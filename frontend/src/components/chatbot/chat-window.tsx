@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Bot, ChevronLeft, Expand, X } from "lucide-react";
+import { Bot, ChevronLeft, Expand, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatContainer, ChatForm, ChatMessages } from "@/components/ui/chat";
 import { MessageList } from "@/components/ui/message-list";
@@ -9,6 +9,8 @@ import { MessageInput } from "@/components/ui/message-input";
 import { slideAnimation } from "@/lib/animations";
 import { useChatbot } from "@/providers/chatbot-provider";
 import { ChatHistory } from "./chat-history";
+import LoadingChats from "./loding-chats";
+import { ProfileSelector } from "../profiles/profile-selector";
 
 export function ChatWindow() {
   const {
@@ -23,7 +25,12 @@ export function ChatWindow() {
     stop,
     isTyping,
     isEmpty,
+    isLoadingChat,
   } = useChatbot();
+
+  const handleProfileSelect = (profileId: string) => {
+    console.log("Selected profile:", profileId);
+  };
 
   return (
     <motion.div
@@ -73,11 +80,12 @@ export function ChatWindow() {
 
           <ChatContainer className="flex h-full flex-col gap-0">
             <div className="flex-grow overflow-y-scroll">
-              {!isEmpty ? (
+              {!isLoadingChat && !isEmpty ? (
                 <ChatMessages messages={messages}>
                   <MessageList messages={messages} isTyping={isTyping} />
                 </ChatMessages>
               ) : null}
+              <LoadingChats isLoading={isLoadingChat} />
             </div>
 
             <ChatForm
@@ -89,10 +97,12 @@ export function ChatWindow() {
                 <MessageInput
                   value={input}
                   onChange={handleInputChange}
-                  allowAttachments={false}
                   stop={stop}
+                  allowAttachments={false}
                   isGenerating={isTyping}
-                />
+                >
+                  <ProfileSelector onProfileSelect={handleProfileSelect} />
+                </MessageInput>
               )}
             </ChatForm>
           </ChatContainer>

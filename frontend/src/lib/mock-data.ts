@@ -1,0 +1,40 @@
+import { ProfileObjType } from "@/types/entites";
+
+export const mockProfiles: ProfileObjType[] = [
+  {
+    id: "profile-1",
+    user_id: "user-1",
+    profile_name: "Retirement Fund",
+    location: "US Markets",
+    risk_appetite: "Conservative",
+    investment_time_horizon: "Long-term",
+    preferences: "Dividend Stocks, ETFs",
+    stock_types: "Blue Chip, Index Funds",
+    created_at: "2023-06-15T10:00:00Z",
+    updated_at: "2023-09-22T14:30:00Z",
+  },
+  {
+    id: "profile-2",
+    user_id: "user-1",
+    profile_name: "Growth Portfolio",
+    location: "Global",
+    risk_appetite: "Aggressive",
+    investment_time_horizon: "Medium-term",
+    preferences: "Tech Stocks, Growth Stocks",
+    stock_types: "Small Cap, Mid Cap",
+    created_at: "2023-07-20T15:45:00Z",
+    updated_at: "2023-10-05T09:15:00Z",
+  },
+  {
+    id: "profile-3",
+    user_id: "user-1",
+    profile_name: "Short-term Trades",
+    location: "Asia Markets",
+    risk_appetite: "Very Aggressive",
+    investment_time_horizon: "Short-term",
+    preferences: "Momentum Stocks",
+    stock_types: "Volatile Stocks",
+    created_at: "2023-08-03T08:30:00Z",
+    updated_at: "2023-10-10T16:20:00Z",
+  },
+];

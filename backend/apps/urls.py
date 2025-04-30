@@ -11,6 +11,7 @@ urlpatterns = [
 
     # User Profile Endpoints
     path('v1/profile/<uuid:user_id>', views_profile.ProfileView.as_view(),
+
          name='profile-list-create'),
     path('v1/profile/edit-delete/<uuid:profile_id>',
          views_profile.ProfileDetailView.as_view(), name='profile-edit-delete'),

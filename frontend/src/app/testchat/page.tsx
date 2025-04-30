@@ -9,7 +9,7 @@ import { MessageInput } from "@/components/ui/message-input";
 import { MessageList } from "@/components/ui/message-list";
 
 import { useChat } from "@ai-sdk/react";
-import React from 'react'
+import React from "react";
 
 export default function Home() {
   const {
@@ -20,9 +20,9 @@ export default function Home() {
     stop,
     data,
     append,
-  } = useChat({ api: "/api/chat" });
-// } = useChat({ api: "/api/chat" });
-//   change api Path here or change route.ts at /api/chat
+  } = useChat();
+  // } = useChat({ api: "/api/chat" });
+  //   change api Path here or change route.ts at /api/chat
   const lastMessage = messages.at(-1);
   const isEmpty = messages.length === 0;
   const isTyping = lastMessage?.role === "user";

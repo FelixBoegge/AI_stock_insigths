@@ -1,10 +1,10 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import { useChat } from "@ai-sdk/react";
+import { useChat, UseChatOptions } from "@ai-sdk/react";
 import { ChatRequestOptions, Message, UIMessage } from "ai";
+import { fetchChatHistory } from "@/api/fetchers/chat";
 
-// Define types for our context
 type ChatbotState = {
   isOpen: boolean;
   isExpanded: boolean;
@@ -13,6 +13,8 @@ type ChatbotState = {
   input: string;
   isTyping: boolean;
   isEmpty: boolean;
+  isLoadingChat: boolean;
+  currentSessionId: string | null;
   setIsOpen: (value: boolean) => void;
   setIsExpanded: (value: boolean) => void;
   setShowHistory: (value: boolean) => void;
@@ -31,9 +33,9 @@ type ChatbotState = {
     chatRequestOptions?: ChatRequestOptions,
   ) => void;
   stop: () => void;
+  changeSession: (sessionId: string | null) => void;
 };
 
-// Create context with default values
 const ChatbotContext = createContext<ChatbotState | undefined>(undefined);
 
 export function ChatbotProvider({
@@ -45,31 +47,108 @@ export function ChatbotProvider({
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [isLoadingChat, setIsLoadingChat] = useState(false);
 
-  // Chat functionality from useChat hook
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
+
+  const newChatConfig: UseChatOptions = {
+    api: "http://localhost:8000/api/chatbot/query",
+    streamProtocol: "text",
+    body: {
+      user_uuid: "00000000-0000-0000-0000-000000000000",
+      profile_uuid: "00000000-0000-0000-0000-000000000001",
+    },
+    id: "new-chat",
+  };
+
+  const existingChatConfig: UseChatOptions = currentSessionId
+    ? {
+        api: `http://localhost:8000/api/chatbot/query/${currentSessionId}`,
+        streamProtocol: "text",
+        id: `session-${currentSessionId}`,
+      }
+    : newChatConfig;
+
   const {
-    messages,
-    input,
-    handleInputChange,
-    handleSubmit,
-    stop,
-    setMessages,
-  } = useChat();
+    messages: newChatMessages,
+    input: newChatInput,
+    handleInputChange: handleNewChatInputChange,
+    handleSubmit: handleNewChatSubmit,
+    stop: stopNewChat,
+    setMessages: setNewChatMessages,
+  } = useChat(newChatConfig);
 
-  // Derived state from useChat
+  const {
+    messages: existingChatMessages,
+    input: existingChatInput,
+    handleInputChange: handleExistingChatInputChange,
+    handleSubmit: handleExistingChatSubmit,
+    stop: stopExistingChat,
+    setMessages: setExistingChatMessages,
+  } = useChat(existingChatConfig);
+
+  const messages = currentSessionId ? existingChatMessages : newChatMessages;
+  const input = currentSessionId ? existingChatInput : newChatInput;
+  const handleInputChange = currentSessionId
+    ? handleExistingChatInputChange
+    : handleNewChatInputChange;
+  const handleSubmit = currentSessionId
+    ? handleExistingChatSubmit
+    : handleNewChatSubmit;
+  const stop = currentSessionId ? stopExistingChat : stopNewChat;
+  const setMessages = currentSessionId
+    ? setExistingChatMessages
+    : setNewChatMessages;
+
+  const changeSession = async (sessionId: string | null) => {
+    setIsLoadingChat(true);
+
+    try {
+      if (sessionId) {
+        const sessionData = await fetchChatHistory(sessionId);
+
+        setCurrentSessionId(sessionId);
+
+        setTimeout(() => {
+          setExistingChatMessages(sessionData.messages);
+          setIsLoadingChat(false);
+        }, 1000);
+      } else {
+        setCurrentSessionId(null);
+        setNewChatMessages([]);
+        setIsLoadingChat(false);
+      }
+    } catch (error) {
+      console.error("Failed to fetch chat history:", error);
+      if (sessionId) {
+        setExistingChatMessages([]);
+      } else {
+        setNewChatMessages([]);
+      }
+      setIsLoadingChat(false);
+    }
+  };
+
+  // Derived state
   const lastMessage = messages.at(-1);
   const isEmpty = messages.length === 0;
-  const isTyping = lastMessage?.role === "user";
 
-  // Context value
+  const now = Date.now();
+  const isTyping =
+    lastMessage?.role === "user" &&
+    lastMessage?.createdAt &&
+    now - new Date(lastMessage.createdAt).getTime() < 60000;
+
   const value = {
     isOpen,
     isExpanded,
     showHistory,
     messages,
     input,
-    isTyping,
+    isTyping: isTyping ?? false,
     isEmpty,
+    isLoadingChat,
+    currentSessionId,
     setMessages,
     setIsOpen,
     setIsExpanded,
@@ -77,6 +156,7 @@ export function ChatbotProvider({
     handleInputChange,
     handleSubmit,
     stop,
+    changeSession,
   };
 
   return (
@@ -84,7 +164,6 @@ export function ChatbotProvider({
   );
 }
 
-// Custom hook to use the chatbot context
 export function useChatbot() {
   const context = useContext(ChatbotContext);
 

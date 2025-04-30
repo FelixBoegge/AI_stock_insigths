@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AlterField(
             model_name='chatmessage',
-            name='sender',
+            name='role',
             field=models.CharField(blank=True, max_length=50),
         ),
     ]

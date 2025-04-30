@@ -1,20 +1,20 @@
-import React from 'react'
-import { ModeToggle } from "@/components/ui/mode-toggle";
+import React from "react";
 
+import { Chatbot } from "@/components/chatbot/chatbot";
+import Navbar from "@/components/nav";
 
-export default function layout({ children,
+export default function layout({
+  children,
 }: Readonly<{
-    children: React.ReactNode;
+  children: React.ReactNode;
 }>) {
-    return (
-        <div>
-            <div>
-                <div className="absolute left-5 top-5 z-50">
-                    <ModeToggle />
-                </div>
-
-                {children}
-            </div>
-        </div>
-    )
+  return (
+    <>
+      <main className="min-h-[100dvh] bg-card">
+        <Navbar username="John Doe" notificationCount={3} />
+        <div className="container mx-auto px-4 pt-24">{children}</div>
+      </main>
+      <Chatbot />
+    </>
+  );
 }
