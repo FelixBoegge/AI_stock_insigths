@@ -55,6 +55,22 @@ export default async function StockOverviewPage({
     displayName?: string;
     fiftyDayAverage?: number;
     twoHundredDayAverage?: number;
+    bid?: number;
+    ask?: number;
+    dayRange?: number;
+    fiftyTwoWeekRange?: string;
+    volume?: number;
+    averageVolume?: number;
+    marketCap?: number;
+    trailingPE?: number;
+    trailingEps?: number;
+    dividendRate?: number;
+    dividendYield?: number;
+    exDividendDate?: string;
+    lastSplitFactor?: string;
+    beta?: number;
+    earningsDate?: string;
+    oneYearTargetEstimate?: number;
   }
 
   {
@@ -345,6 +361,6 @@ export default async function StockOverviewPage({
        {/* <div>{JSON.stringify(stock)}</div>   */}
       {/* <div>{JSON.stringify(news[0])}</div> */}
     </div>
-  );
+  )};
 
 
