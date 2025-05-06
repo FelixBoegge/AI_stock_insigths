@@ -28,14 +28,13 @@ export function ChatHistory() {
         </div>
       );
     }
-    if (sessions?.chat_sessions) {
-      const chatSessions = sessions.chat_sessions;
+    if (sessions && sessions.length > 0) {
       return (
         <div className="space-y-4 overflow-y-auto">
-          {chatSessions.map((item, index) => (
+          {sessions.map((item, index) => (
             <ConversationItem
-              key={item.session_id}
-              id={item.session_id}
+              key={item.id}
+              id={item.id}
               title={`Conversation ${index + 1}`}
               date={item.created_at.toString()}
             />
@@ -78,9 +77,7 @@ export function ChatHistory() {
         <Input
           leftIcon={<SearchIcon className="h-5 w-5 text-muted" />}
           placeholder="Search..."
-          disabled={
-            sessions?.chat_sessions.length === 0 || !sessions || isLoading
-          }
+          disabled={sessions?.length === 0 || !sessions || isLoading}
         />
         {renderChatSessions()}
       </div>
