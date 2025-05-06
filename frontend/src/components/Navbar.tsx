@@ -1,6 +1,7 @@
 // components/Navbar.tsx
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
 import { Bell, Home, Search, User, Menu, X } from "lucide-react";
@@ -29,6 +30,20 @@ interface NavbarProps {
 
 const Navbar = ({ username = "User", notificationCount = 0 }: NavbarProps) => {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
+  const router = useRouter();
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchValue(e.target.value);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && searchValue.trim() !== "") {
+      router.push(`/stocks/${searchValue.trim().toLowerCase()}`);
+      setSearchValue(""); 
+      setIsSearchFocused(false); // optional: remove focus ring
+    }
+  };
 
   return (
     <nav className="fixed left-0 right-0 top-0 z-10 border-b bg-background">
@@ -54,7 +69,7 @@ const Navbar = ({ username = "User", notificationCount = 0 }: NavbarProps) => {
           </div> */}
         </div>
 
-        {/* Search Bar */}
+        {/* Search Bar
         <div
           className={`relative mx-4 hidden w-full max-w-md md:flex ${isSearchFocused ? "ring-2 ring-primary" : ""}`}
         >
@@ -68,7 +83,26 @@ const Navbar = ({ username = "User", notificationCount = 0 }: NavbarProps) => {
             onFocus={() => setIsSearchFocused(true)}
             onBlur={() => setIsSearchFocused(false)}
           />
+        </div> */}
+
+        {/* Search Bar */}
+      <div
+        className={`relative mx-4 hidden w-full max-w-md md:flex ${isSearchFocused ? "ring-2 ring-primary" : ""}`}
+      >
+        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+          <Search size={18} className="text-muted-foreground" />
         </div>
+        <Input
+          type="search"
+          placeholder="Search Stocks..."
+          className="w-full pl-10"
+          value={searchValue}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          onFocus={() => setIsSearchFocused(true)}
+          onBlur={() => setIsSearchFocused(false)}
+        />
+      </div>
 
         {/* User Actions */}
         <div className="flex items-center gap-2">

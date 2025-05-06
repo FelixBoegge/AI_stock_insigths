@@ -1,7 +1,8 @@
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import React from "react";
 
-export default function Logo() {
+export default function Logo({noMix}:{noMix ?: boolean}) {
   return (
     <div className="flex items-center gap-2">
       <div className="flex flex-col items-center gap-1">
@@ -17,7 +18,7 @@ export default function Logo() {
           width={1000}
           height={400}
           alt="FDM logo"
-          className="w-[40px] mix-blend-screen md:w-[50px]"
+          className={cn("w-[40px] md:w-[50px]",noMix ? "" : "mix-blend-screen" )}
         />
       </div>
     </div>
