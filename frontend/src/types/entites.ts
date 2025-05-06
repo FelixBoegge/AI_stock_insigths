@@ -1,17 +1,17 @@
-export type ChatHistoryObjType = {
-  session_id: string;
-  messages: MessageObjType[];
-};
+export type ChatHistoryObjType = MessageObjType[];
 
 export type MessageObjType = {
   id: string;
+  session: string;
   role: "user" | "assistant";
   content: string;
   timestamp: string;
 };
 
 export type ChatSessionObjType = {
-  session_id: string;
+  id: string;
+  profile: string;
+  user: string;
   created_at: Date;
   updated_at: Date;
 };
@@ -265,7 +265,6 @@ export type NewsType = {
   id: string;
   content: Content;
 };
-
 
 export type RiskAppetite =
   | "Conservative"

@@ -52,18 +52,18 @@ export function ChatbotProvider({
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
 
   const newChatConfig: UseChatOptions = {
-    api: "http://localhost:8000/api/chatbot/query",
+    api: "http://localhost:8000/api/chatbot/query/",
     streamProtocol: "text",
     body: {
-      user_uuid: "00000000-0000-0000-0000-000000000000",
-      profile_uuid: "00000000-0000-0000-0000-000000000001",
+      user_id: "00000000-0000-0000-0000-000000000000",
+      profile_id: "00000000-0000-0000-0000-000000000001",
     },
     id: "new-chat",
   };
 
   const existingChatConfig: UseChatOptions = currentSessionId
     ? {
-        api: `http://localhost:8000/api/chatbot/query/${currentSessionId}`,
+        api: `http://localhost:8000/api/chatbot/query/${currentSessionId}/`,
         streamProtocol: "text",
         id: `session-${currentSessionId}`,
       }
@@ -105,12 +105,12 @@ export function ChatbotProvider({
 
     try {
       if (sessionId) {
-        const sessionData = await fetchChatHistory(sessionId);
+        const sessionMessages = await fetchChatHistory(sessionId);
 
         setCurrentSessionId(sessionId);
 
         setTimeout(() => {
-          setExistingChatMessages(sessionData.messages);
+          setExistingChatMessages(sessionMessages);
           setIsLoadingChat(false);
         }, 1000);
       } else {
