@@ -10,6 +10,7 @@ import { slideAnimation } from "@/lib/animations";
 import { useChatbot } from "@/providers/chatbot-provider";
 import { ChatHistory } from "./chat-history";
 import LoadingChats from "./loding-chats";
+import { ProfileSelector } from "../profiles/profile-selector";
 
 export function ChatWindow() {
   const {
@@ -26,6 +27,10 @@ export function ChatWindow() {
     isEmpty,
     isLoadingChat,
   } = useChatbot();
+
+  const handleProfileSelect = (profileId: string) => {
+    console.log("Selected profile:", profileId);
+  };
 
   return (
     <motion.div
@@ -92,10 +97,12 @@ export function ChatWindow() {
                 <MessageInput
                   value={input}
                   onChange={handleInputChange}
-                  allowAttachments={false}
                   stop={stop}
+                  allowAttachments={false}
                   isGenerating={isTyping}
-                />
+                >
+                  <ProfileSelector onProfileSelect={handleProfileSelect} />
+                </MessageInput>
               )}
             </ChatForm>
           </ChatContainer>

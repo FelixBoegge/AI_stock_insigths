@@ -1,4 +1,3 @@
-// components/Navbar.tsx
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -145,14 +144,13 @@ const Navbar = ({ username = "User", notificationCount = 0 }: NavbarProps) => {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem>
-                <div className="flex flex-col">
+                <Link href="/profile" className="flex flex-col">
                   <span className="font-medium">{username}</span>
                   <span className="text-sm text-muted-foreground">
-                    View profile
+                    View profiles
                   </span>
-                </div>
+                </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>Settings</DropdownMenuItem>
               <DropdownMenuItem>Logout</DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <ModeToggle className="mt-2 w-full" />
@@ -206,7 +204,7 @@ const Navbar = ({ username = "User", notificationCount = 0 }: NavbarProps) => {
                       className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
                     >
                       <User size={20} />
-                      <span>Profile</span>
+                      <span>Profiles</span>
                     </Link>
                     <Link
                       href="/notifications"
