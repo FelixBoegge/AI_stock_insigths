@@ -6,7 +6,7 @@ from rest_framework import status
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 
-from .models import Profile, ChatSession
+from .models import Profile, User, ChatSession
 from .serializers import ChatSessionSerializer, ChatMessageSerializer
 
 
@@ -14,17 +14,17 @@ class ChatSessionView(APIView):
 
     # Get all Chat Sessions for a specific Profile
     @swagger_auto_schema(
-        operation_summary="Get all chat sessions for a profile",
+        operation_summary="Get all chat sessions for a user",
         operation_description="""
-    Retrieve all chat sessions belonging to a specific profile.
+    Retrieve all chat sessions belonging to a specific user.
 
     ### 🔎 Query Parameters
-    - `profile_id` (UUID): The ID of the profile you want to get chat sessions for.
+    - `user_id` (UUID): The ID of the user you want to get chat sessions for.
     """,
         manual_parameters=[
             openapi.Parameter(
-                'profile_id', openapi.IN_QUERY,
-                description="ID of the profile to filter chat sessions by",
+                'user_id', openapi.IN_QUERY,
+                description="ID of the user to filter chat sessions by",
                 type=openapi.TYPE_STRING,
                 required=True
             )
@@ -32,17 +32,17 @@ class ChatSessionView(APIView):
         tags=["ChatSession"],
         responses={
             200: ChatSessionSerializer(many=True),
-            404: "Profile not found"
+            404: "User not found"
         }
     )
-    def get(self, request, profile_id):
+    def get(self, request, user_id):
         try:
-            profile = Profile.objects.get(id=profile_id)
-        except Profile.DoesNotExist:
-            return Response({"error": f"Profile with ID:{profile_id} not found"}, status=status.HTTP_404_NOT_FOUND)
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return Response({"error": f"User with ID:{user_id} not found"}, status=status.HTTP_404_NOT_FOUND)
 
         chatSessions = ChatSession.objects.filter(
-            profile=profile).order_by('-created_at')
+            user=user_id).order_by('-created_at')
         serializer = ChatSessionSerializer(chatSessions, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -50,11 +50,12 @@ class ChatSessionView(APIView):
     @swagger_auto_schema(
         operation_summary="Create a new chat session",
         operation_description="""
-          Create a new chat session for a profile.
+          Create a new chat session for a user and profile.
 
           ### 📝 Request Body
           ```json
           {
+            "user_id": "uuid-of-user"
             "profile_id": "uuid-of-profile"
           }
           ```
@@ -63,8 +64,9 @@ class ChatSessionView(APIView):
           """,
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
-            required=["profile_id"],
+            required=["user_id", "profile_id"],
             properties={
+                "user_id": openapi.Schema(type=openapi.TYPE_STRING, format="uuid"),
                 "profile_id": openapi.Schema(type=openapi.TYPE_STRING, format="uuid")
             }
         ),
@@ -72,22 +74,29 @@ class ChatSessionView(APIView):
         responses={
             201: ChatSessionSerializer,
             400: "Bad Request – Invalid input or validation error",
-            404: "Profile not found"
+            404: "Profile not found",
+            404: "User not found"
         }
     )
     def post(self, request):
         profile_id = request.data.get("profile_id")
+        user_id = request.data.get("user_id")
         if not profile_id:
             return Response({"error": "profile_id is required"}, status=status.HTTP_400_BAD_REQUEST)
+        if not user_id:
+            return Response({"error": "user_id is required"}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             profile = Profile.objects.get(id=profile_id)
+            user = User.objects.get(id=user_id)
         except Profile.DoesNotExist:
             return Response({"error": f"Profile with ID:{profile_id} not found"}, status=status.HTTP_404_NOT_FOUND)
+        except User.DoesNotExist:
+            return Response({"error": f"User with ID:{user_id} not found"}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = ChatSessionSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save(profile=profile)
+            serializer.save(profile=profile, user=user)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -98,19 +107,11 @@ class ChatSessionDetailView(APIView):
     @swagger_auto_schema(
         operation_summary="Delete a chat session",
         operation_description="""
-    Delete a chat session by its ID.
-    """,
-        request_body=openapi.Schema(
-            type=openapi.TYPE_OBJECT,
-            properties={
-                'profile_id': openapi.Schema(type=openapi.TYPE_STRING, description='Profile ID')
-            },
-            required=['profile_id']
-        ),
+          Delete a chat session by its ID.
+          """,
         tags=["ChatSession"],
         responses={
             204: "Chat session successfully deleted",
-            403: "Forbidden – The chat session does not belong to the given profile",
             404: "Not Found – Chat session with the given ID does not exist"
         }
     )

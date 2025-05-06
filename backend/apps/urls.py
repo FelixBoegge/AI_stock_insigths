@@ -10,9 +10,8 @@ urlpatterns = [
          views.chatbot_query, name='chatbot-query-session'),
 
     # User Profile Endpoints
-    path('v1/profile/<uuid:user_id>', views_profile.ProfileView.as_view(),
-
-         name='profile-list-create'),
+    path('v1/profile/<uuid:user_id>',
+         views_profile.ProfileView.as_view(), name='profile-list-create'),
     path('v1/profile/edit-delete/<uuid:profile_id>',
          views_profile.ProfileDetailView.as_view(), name='profile-edit-delete'),
 
@@ -40,7 +39,7 @@ urlpatterns = [
 
 
     # Chat history Endpoints
-    path('v1/chatbot/sessions/<uuid:profile_id>',
+    path('v1/chatbot/sessions/<uuid:user_id>',
          views_chatSession.ChatSessionView.as_view(), name='get_all_chat_sessions'),
 
     path('v1/chatbot/sessions', views_chatSession.ChatSessionView.as_view(),

@@ -11,7 +11,7 @@ export default function layout({
   return (
     <>
       <main className="min-h-[100dvh] bg-card">
-        <Navbar username="John Doe" notificationCount={3} />
+    <Navbar username="John Doe" notificationCount={3} />
         <div className="container mx-auto px-4 pt-24">{children}</div>
       </main>
       <Chatbot />

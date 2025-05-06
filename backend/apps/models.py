@@ -78,7 +78,8 @@ class ProfileCompanyPreference(models.Model):
 
 class ChatSession(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    # user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="user_chat_sessions")
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="user_chat_sessions")
     profile = models.ForeignKey(
         Profile, on_delete=models.CASCADE, related_name="profile_chat_sessions")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -90,7 +91,8 @@ class ChatSession(models.Model):
 
 class ChatMessage(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    session = models.ForeignKey(ChatSession, on_delete=models.CASCADE, related_name="chat_messages")
+    session = models.ForeignKey(
+        ChatSession, on_delete=models.CASCADE, related_name="chat_messages")
     role = models.CharField(max_length=50, blank=True)
     content = models.TextField()
     timestamp = models.DateTimeField(auto_now_add=True)
