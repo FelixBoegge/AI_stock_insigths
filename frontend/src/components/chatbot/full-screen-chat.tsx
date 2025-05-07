@@ -15,11 +15,6 @@ import { useChatSessions } from "@/hooks/data/use-chat-sessions";
 import LoadingChats from "./loding-chats";
 import { ProfileSelector } from "../profiles/profile-selector";
 
-const mockHistoryItems = [1, 2, 3, 5, 6, 7, 8, 9, 10].map((item) => ({
-  id: item,
-  title: `Conversation ${item}`,
-  date: new Date().toLocaleDateString(),
-}));
 export function FullScreenChat() {
   const {
     setIsExpanded,
@@ -55,14 +50,13 @@ export function FullScreenChat() {
         </div>
       );
     }
-    if (sessions?.chat_sessions) {
-      const chatSessions = sessions.chat_sessions;
+    if (sessions && sessions.length > 0) {
       return (
         <div className="flex-grow space-y-4 overflow-y-auto">
-          {chatSessions.map((item, index) => (
+          {sessions.map((item, index) => (
             <ConversationItem
-              key={item.session_id}
-              id={item.session_id}
+              key={item.id}
+              id={item.id}
               title={`Conversation ${index + 1}`}
               date={item.created_at.toString()}
             />
@@ -119,9 +113,7 @@ export function FullScreenChat() {
               <Input
                 leftIcon={<SearchIcon className="h-5 w-5 text-muted" />}
                 placeholder="Search..."
-                disabled={
-                  sessions?.chat_sessions.length === 0 || !sessions || isLoading
-                }
+                disabled={sessions?.length === 0 || !sessions || isLoading}
               />
               {renderChatSessions()}
             </div>
