@@ -141,6 +141,7 @@ All endpoints starts with a prefix `api/`. You can edit the prefix in `backend/u
 - `POST /v1/profiles/{profile_id}/company-preferences/` - Create a new company preference
 - `PUT /v1/profiles/{profile_id}/company-preferences/{preference_id}/` - Update an existing company preference
 - `DELETE /v1/profiles/{profile_id}/company-preferences/{preference_id}/` - Delete a company preference
+- `DELETE /v1/profiles/edit-delete/{profile_id}/` - Delete a Profile
 
 ### 3. Yahoo Finance
 
