@@ -266,21 +266,18 @@ export type NewsType = {
   content: Content;
 };
 
-export type RiskAppetite =
-  | "Conservative"
-  | "Moderate"
-  | "Aggressive"
-  | "Very Aggressive";
-export type TimeHorizon = "Short-term" | "Medium-term" | "Long-term";
+export type RiskAppetite = "high" | "medium" | "low";
+
+export type TimeHorizon = "short" | "medium" | "long";
 
 export type ProfileObjType = {
   id: string;
-  user_id: string;
+  user: string;
   profile_name: string;
   location: string;
   risk_appetite: RiskAppetite;
   investment_time_horizon: TimeHorizon;
-  preferences: string;
+  esg_preferences: string;
   stock_types: string;
   created_at: string;
   updated_at: string;
