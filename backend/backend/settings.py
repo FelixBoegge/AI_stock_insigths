@@ -6,12 +6,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # It's important to set the SECRET_KEY as an environment variable in production for security purposes.
-SECRET_KEY = 'django-insecure-oy4)ljd-1l^9xf$cut62ljh#jrqx5=$uvy_cuj#=nuv$bi_g+('  # In production, use an environment variable.
+# In production, use an environment variable.
+SECRET_KEY = 'django-insecure-oy4)ljd-1l^9xf$cut62ljh#jrqx5=$uvy_cuj#=nuv$bi_g+('
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True  # Set to False in production.
 # For production, make sure ALLOWED_HOSTS is set appropriately.
-ALLOWED_HOSTS = ['*']  # It's better to specify your production domain here (e.g., ['yourdomain.com'])
+# It's better to specify your production domain here (e.g., ['yourdomain.com'])
+ALLOWED_HOSTS = ['*']
 
 # Application definition
 INSTALLED_APPS = [
@@ -25,6 +27,9 @@ INSTALLED_APPS = [
     'apps',  # Your app should be included here, replace with actual app name if needed
     'drf_yasg',  # Optional: for API documentation
     'corsheaders',  # Optional: for handling CORS if your frontend is on a different domain
+    # Enable token blacklisting for logout
+    # Enable token blacklisting (for logout)
+    'rest_framework_simplejwt.token_blacklist',
 ]
 
 MIDDLEWARE = [
@@ -43,7 +48,7 @@ ROOT_URLCONF = 'backend.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [], # [BASE_DIR / 'templates']
+        'DIRS': [],  # [BASE_DIR / 'templates']
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -66,7 +71,8 @@ DATABASES = {
         'NAME': 'aisi_db',
         'USER': 'postgres',
         'PASSWORD': 'postgres',
-        'HOST': 'db',  # This matches your Docker setup, make sure `db` matches the service name.
+        # This matches your Docker setup, make sure `db` matches the service name.
+        'HOST': 'db',
         'PORT': 5432,
     }
 }
@@ -105,10 +111,13 @@ MEDIA_ROOT = BASE_DIR / 'media'  # Store uploaded files in the media folder.
 # REST Framework Configuration (Optional)
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.AllowAny',  # Default permission class can be changed depending on requirements.
+        # Default permission class can be changed depending on requirements.
+        'rest_framework.permissions.AllowAny',
     ],
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication',  # Adjust authentication methods as needed
+        'rest_framework_simplejwt.authentication.JWTAuthentication',  # JWT Authentication
+        # Adjust authentication methods as needed
+        'rest_framework.authentication.SessionAuthentication',
         'rest_framework.authentication.BasicAuthentication',
     ],
 }
@@ -154,4 +163,3 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 APPEND_SLASH = False
-

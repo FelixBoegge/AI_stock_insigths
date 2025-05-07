@@ -1,10 +1,24 @@
 from rest_framework import serializers
-from .models import Profile, ProfileCompanyPreference, ChatMessage, ChatSession
+from django.contrib.auth.hashers import make_password
+
+from .models import Profile, User, ProfileCompanyPreference, ChatMessage, ChatSession
 
 
 class ChatbotQuerySerializer(serializers.Serializer):
     question = serializers.CharField(max_length=1000)
     context = serializers.CharField(max_length=1000, required=False)
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = '__all__'
+        read_only_fields = ['id', 'created_at', 'updated_at']
+
+    def create(self, validated_data):
+        validated_data['password'] = make_password(
+            validated_data['password'])  # Hash password
+        return super().create(validated_data)
 
 
 class ProfileSerializer(serializers.ModelSerializer):
