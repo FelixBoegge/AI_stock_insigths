@@ -6,7 +6,7 @@ packaging==21.3
 psycopg2-binary==2.9.8
 sqlparse==0.4.4
 tzdata==2025.1
-yfinance==0.2.54
+yfinance==0.2.59
 yahoo_fin==0.8.9.1
 requests_html==0.10.0
 groq==0.20.0
