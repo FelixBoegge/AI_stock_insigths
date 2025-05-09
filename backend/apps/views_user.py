@@ -55,6 +55,17 @@ class UserDetailView(APIView):
 
 
 class LoginView(APIView):
+    """
+    This endpoint takes an email and password. When the email exists and the password matches the user,
+    the endpoint will return an access_token and a refresh_token. The access_token can be used in 
+    subsequent requestes to secured enpooints to authorize the requester. It also gives the targeted
+    endpoint the ability to identify the requester.
+    The access_token expires after a certain time (can be viewe in settings.py), no matter if it was used or not.
+    The issue a new access_token and refresh_token, an authorized request is made to Django native refresh endpoint,
+    providing the current refresh_token. That endoint provides a new access_token and a new refresh_token.
+    It is called automatically, as soon as the access_token is expired and used.
+
+    """
 
     def post(self, request):
         email = request.data.get("email")
@@ -104,13 +115,15 @@ class LogoutView(APIView):
 
     def post(self, request):
 
+        # Fetches a valid refresh token
         refresh_token = request.data["refresh"]
         if not refresh_token:
             return Response({"error": "Refresh token is required"}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             token = RefreshToken(refresh_token)
-            token.blacklist()  # Requires enabling blacklist app
+            # Blacklists the provided refresh token which effectivlely loggs out the user
+            token.blacklist()
             return Response({"message": "Successfully logged out"}, status=status.HTTP_205_RESET_CONTENT)
 
         except TokenError as e:
