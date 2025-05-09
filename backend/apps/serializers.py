@@ -12,13 +12,32 @@ class ChatbotQuerySerializer(serializers.Serializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = '__all__'
-        read_only_fields = ['id', 'created_at', 'updated_at']
+        fields = [
+            'id', 'email', 'password', 'is_active', 'is_staff',
+            'is_locked', 'login_attempts', 'last_login', 'created_at', 'updated_at'
+        ]
+        extra_kwargs = {
+            'password': {'write_only': True},
+            'is_locked': {'read_only': True},
+            'login_attempts': {'read_only': True},
+            "last_login": {'read_only': True},
+            'created_at': {'read_only': True},
+            'updated_at': {'read_only': True},
+        }
 
     def create(self, validated_data):
-        validated_data['password'] = make_password(
-            validated_data['password'])  # Hash password
+        # Ensure the password is hashed before saving
+        if 'password' in validated_data:
+            validated_data['password'] = make_password(
+                validated_data['password'])
         return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        # Hash password if it's being updated
+        if 'password' in validated_data:
+            validated_data['password'] = make_password(
+                validated_data['password'])
+        return super().update(instance, validated_data)
 
 
 class ProfileSerializer(serializers.ModelSerializer):

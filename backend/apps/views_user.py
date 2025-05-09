@@ -1,14 +1,21 @@
+from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
 from django.contrib.auth.hashers import check_password
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
+from rest_framework.permissions import IsAuthenticated
+from django.contrib.auth import get_user_model
 
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 
 from .models import User
 from .serializers import UserSerializer
+
+
+User = get_user_model()
+MAX_LOGIN_ATTEMPTS = 5
 
 
 class UserView(APIView):
@@ -28,24 +35,23 @@ class UserView(APIView):
 
 
 class UserDetailView(APIView):
+    permission_classes = [IsAuthenticated]
 
-    def get(self, request, user_id):
-        try:
-            user = User.objects.get(id=user_id)
-        except User.DoesNotExist:
-            return Response({"error": f"User with ID:{user_id} not found"}, status=status.HTTP_404_NOT_FOUND)
+    def get(self, request):
+        user = request.user
+        if not user:
+            return Response({"error": "No user found"}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = UserSerializer(user)
         return Response(serializer.data)
 
-    def delete(self, request, user_id):
-        try:
-            user = User.objects.get(id=user_id)
-        except User.DoesNotExist:
-            return Response({"error": f"Profile with ID:{user_id} not found"}, status=status.HTTP_404_NOT_FOUND)
+    def delete(self, request):
+        user = request.user
+        if not user:
+            return Response({"error": "No user found"}, status=status.HTTP_404_NOT_FOUND)
 
         user.delete()
-        return Response({"message": f"Profile with ID:{user_id} deleted"}, status=status.HTTP_200_OK)
+        return Response({"message": f"User '{user.email}' got deleted"}, status=status.HTTP_200_OK)
 
 
 class LoginView(APIView):
@@ -55,27 +61,58 @@ class LoginView(APIView):
         password = request.data.get("password")
 
         try:
+            # Check if user exists
             user = User.objects.get(email=email)
         except User.DoesNotExist:
             return Response({"error": f"User {email} does not exist."}, status=status.HTTP_401_UNAUTHORIZED)
 
+        # Check if user is locked
+        if user.is_locked:
+            return Response({"error": "Account is locked due to too many failed login attempts."},
+                            status=status.HTTP_403_FORBIDDEN)
+
+        # Handle negative login attempt
         if not check_password(password, user.password):
+            user.login_attempts += 1
+            if user.login_attempts >= MAX_LOGIN_ATTEMPTS:
+                user.is_locked = True
+            user.save()
             return Response({"error": "Invalid credentials"}, status=status.HTTP_401_UNAUTHORIZED)
 
+        # Successful login
+        user.login_attempts = 0
+        user.is_locked = False
+        user.last_login = timezone.now()
+        user.save()
+
+        if not isinstance(user, User):
+            return Response({"error": "Invalid user type"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Generate JWT
         refresh = RefreshToken.for_user(user)
+        user_data = UserSerializer(user).data
+
         return Response({
+            "user": user_data,
             "refresh": str(refresh),
             "access": str(refresh.access_token),
         }, status=status.HTTP_200_OK)
 
 
 class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
         try:
             refresh_token = request.data["refresh"]
+            if not refresh_token:
+                return Response({"error": "Refresh token is required"}, status=status.HTTP_400_BAD_REQUEST)
+
             token = RefreshToken(refresh_token)
             token.blacklist()  # Requires enabling blacklist app
-            return Response(status=status.HTTP_205_RESET_CONTENT)
+            return Response({"message": "Successfully logged out"}, status=status.HTTP_205_RESET_CONTENT)
+
+        except TokenError as e:
+            return Response({"error": f"Token error: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)

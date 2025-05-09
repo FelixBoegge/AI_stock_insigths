@@ -1,4 +1,6 @@
 from django.urls import path
+from rest_framework_simplejwt.views import TokenRefreshView
+
 from . import views
 from . import views_company
 from . import views_profile
@@ -11,11 +13,12 @@ urlpatterns = [
     path('chatbot/query/<uuid:session_id>/',
          views.chatbot_query, name='chatbot-query-session'),
 
-    # User Enpoints/ Login/ Logoff
+    # User Enpoints/ Login/ Logout
     path('auth/register/', views_user.UserView.as_view(), name='register'),
     path('auth/login/', views_user.LoginView.as_view(), name='login'),
+    path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('auth/logout/', views_user.LogoutView.as_view(), name='logout'),
-    path('auth/user/<uuid:user_id>/',
+    path('auth/user/',
          views_user.UserDetailView.as_view(), name='user-detail'),
 
     # User Profile Endpoints
