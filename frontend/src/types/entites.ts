@@ -1,17 +1,17 @@
-export type ChatHistoryObjType = {
-  session_id: string;
-  messages: MessageObjType[];
-};
+export type ChatHistoryObjType = MessageObjType[];
 
 export type MessageObjType = {
   id: string;
+  session: string;
   role: "user" | "assistant";
   content: string;
   timestamp: string;
 };
 
 export type ChatSessionObjType = {
-  session_id: string;
+  id: string;
+  profile: string;
+  user: string;
   created_at: Date;
   updated_at: Date;
 };
@@ -266,22 +266,18 @@ export type NewsType = {
   content: Content;
 };
 
+export type RiskAppetite = "high" | "medium" | "low";
 
-export type RiskAppetite =
-  | "Conservative"
-  | "Moderate"
-  | "Aggressive"
-  | "Very Aggressive";
-export type TimeHorizon = "Short-term" | "Medium-term" | "Long-term";
+export type TimeHorizon = "short" | "medium" | "long";
 
 export type ProfileObjType = {
   id: string;
-  user_id: string;
+  user: string;
   profile_name: string;
   location: string;
   risk_appetite: RiskAppetite;
   investment_time_horizon: TimeHorizon;
-  preferences: string;
+  esg_preferences: string;
   stock_types: string;
   created_at: string;
   updated_at: string;

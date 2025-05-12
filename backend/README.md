@@ -141,6 +141,7 @@ All endpoints starts with a prefix `api/`. You can edit the prefix in `backend/u
 - `POST /v1/profiles/{profile_id}/company-preferences/` - Create a new company preference
 - `PUT /v1/profiles/{profile_id}/company-preferences/{preference_id}/` - Update an existing company preference
 - `DELETE /v1/profiles/{profile_id}/company-preferences/{preference_id}/` - Delete a company preference
+- `DELETE /v1/profiles/edit-delete/{profile_id}/` - Delete a Profile
 
 ### 3. Yahoo Finance
 
@@ -156,7 +157,7 @@ All endpoints starts with a prefix `api/`. You can edit the prefix in `backend/u
 - `POST /chatbot/query/{session_id}` - Send a query within a specific chat session
 - `POST /v1/chatbot/sessions/` - Start a new chat session
 - `GET /v1/chatbot/sessions/{session_id}/messages/` - Retrieve messages from a specific chat session
-- `GET /v1/chatbot/sessions/{user_id}/` - Fetch all chat sessions for a user
+- `GET /v1/chatbot/sessions/{user_id}` - Fetch all chat sessions for a user
 - `DELETE /v1/chatbot/sessions/{session_id}/` - Delete a specific chat session
 
 ## TODO: Environment Variables

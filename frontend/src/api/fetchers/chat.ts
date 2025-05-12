@@ -10,7 +10,7 @@ export async function fetchChatHistory(
 
 export async function fetchChatSessions(
   userId: string,
-): Promise<{ chat_sessions: ChatSessionObjType[] }> {
-  const response = await api.get(`/chatbot/sessions/${userId}`);
+): Promise<ChatSessionObjType[]> {
+  const response = await api.get(`/chatbot/sessions/${userId}/`);
   return response.data;
 }

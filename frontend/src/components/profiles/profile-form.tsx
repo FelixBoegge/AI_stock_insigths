@@ -33,10 +33,12 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ProfileObjType } from "@/types/entites";
 import { profileFormSchema } from "@/schemas";
+import { useEffect } from "react";
 
 interface ProfileFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  user: string;
   profile?: ProfileObjType;
   onSubmit: (values: z.infer<typeof profileFormSchema>) => void;
 }
@@ -44,6 +46,7 @@ interface ProfileFormProps {
 export function ProfileForm({
   open,
   onOpenChange,
+  user,
   profile,
   onSubmit,
 }: ProfileFormProps) {
@@ -51,22 +54,48 @@ export function ProfileForm({
     resolver: zodResolver(profileFormSchema),
     defaultValues: profile
       ? {
+          user,
           profile_name: profile.profile_name,
           location: profile.location,
           risk_appetite: profile.risk_appetite,
           investment_time_horizon: profile.investment_time_horizon,
-          preferences: profile.preferences,
+          esg_preferences: profile.esg_preferences,
           stock_types: profile.stock_types,
         }
       : {
+          user,
           profile_name: "",
           location: "",
-          risk_appetite: "Moderate",
-          investment_time_horizon: "Medium-term",
-          preferences: "",
+          risk_appetite: "medium",
+          investment_time_horizon: "medium",
+          esg_preferences: "",
           stock_types: "",
         },
   });
+
+  useEffect(() => {
+    if (profile) {
+      form.reset({
+        user,
+        profile_name: profile.profile_name,
+        location: profile.location,
+        risk_appetite: profile.risk_appetite,
+        investment_time_horizon: profile.investment_time_horizon,
+        esg_preferences: profile.esg_preferences,
+        stock_types: profile.stock_types,
+      });
+    } else {
+      form.reset({
+        user,
+        profile_name: "",
+        location: "",
+        risk_appetite: "medium",
+        investment_time_horizon: "medium",
+        esg_preferences: "",
+        stock_types: "",
+      });
+    }
+  }, [profile, user, form]);
 
   const handleSubmit = (values: z.infer<typeof profileFormSchema>) => {
     onSubmit(values);
@@ -137,14 +166,9 @@ export function ProfileForm({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="Conservative">
-                          Conservative
-                        </SelectItem>
-                        <SelectItem value="Moderate">Moderate</SelectItem>
-                        <SelectItem value="Aggressive">Aggressive</SelectItem>
-                        <SelectItem value="Very Aggressive">
-                          Very Aggressive
-                        </SelectItem>
+                        <SelectItem value="low">Low</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormDescription>
@@ -171,9 +195,9 @@ export function ProfileForm({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="Short-term">Short-term</SelectItem>
-                        <SelectItem value="Medium-term">Medium-term</SelectItem>
-                        <SelectItem value="Long-term">Long-term</SelectItem>
+                        <SelectItem value="short">Short-term</SelectItem>
+                        <SelectItem value="medium">Medium-term</SelectItem>
+                        <SelectItem value="long">Long-term</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormDescription>
@@ -187,7 +211,7 @@ export function ProfileForm({
 
             <FormField
               control={form.control}
-              name="preferences"
+              name="esg_preferences"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Investment Preferences</FormLabel>
@@ -229,7 +253,7 @@ export function ProfileForm({
               >
                 Cancel
               </Button>
-              <Button type="submit">
+              <Button type="submit" disabled={!form.formState.isDirty}>
                 {profile ? "Update Profile" : "Create Profile"}
               </Button>
             </DialogFooter>

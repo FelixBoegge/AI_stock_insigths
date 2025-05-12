@@ -325,35 +325,6 @@ export default async function StockOverviewPage({
                 )}
               </div>
             </ScrollArea>
-
-
-            {/* <ScrollArea className="h-[300px] w-full divide-y-2">
-              <div className="divide-y-2">
-                {news.map((newsItem) => (
-                  <div key={newsItem.id} className="py-5 flex items-start gap-4">
-                    <div className="flex-1">
-                    <Link
-                      href={newsItem.content?.clickThroughUrl?.url ?? ""}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mb-3 text-2xl hover:text-primary dark:hover:text-primary"
-                    >
-                      {newsItem.content?.title}
-                    </Link>
-                    <p className="text-foreground/50">
-                      {newsItem.content?.summary}
-                    </p>
-                    </div>
-                    <img
-                    src={newsItem.content?.thumbnail?.originalUrl}
-                    alt="News Thumbnail"
-                    className="rounded-md object-cover"
-                    style={{ width: "150px", height: "100px" }}
-                    />
-                  </div>
-                ))}
-              </div>
-            </ScrollArea> */}
         </div>
       </div>
   

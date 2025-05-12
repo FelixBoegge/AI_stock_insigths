@@ -5,8 +5,9 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.http import StreamingHttpResponse, JsonResponse
-from .models import User, Profile, ChatSession, ChatMessage
-from .serializers import ChatMessageSerializer
+from .models import User, Profile,ChatSession, ChatMessage
+from .views_chatSession import create_chat_session
+
 
 import os
 import json
@@ -61,6 +62,8 @@ def chatbot_query(request, *args, **kwargs):
     """
     session_id = kwargs.get('session_id')
 
+
+
     # Store request data to avoid multiple reads
     try:
         request_data = json.loads(request.body.decode('utf-8'))
@@ -69,18 +72,19 @@ def chatbot_query(request, *args, **kwargs):
 
     messages = request_data.get("content")
 
+
     # Get the entire message history sent from frontend
     message_history = request_data.get("messages", [])
 
     # Create new session if session_id is None
     # TODO: generate session title from first message of new session and save it to the database
     if not session_id:
-        new_session_resp = start_chat_session(
-            request._request)  # Ensure body isn't read twice
-        data = json.loads(new_session_resp.content.decode('utf-8'))
+        user_id = request_data.get("user_id")
+        profile_id = request_data.get("profile_id")
+        data, status_code = create_chat_session(user_id, profile_id)
         if "error" in data:
-            return new_session_resp
-        session_id = data.get('session_id')
+            return JsonResponse(data, status=status_code)
+        session_id = data.get('id')  # or whatever the session ID key is in your serializer
 
     # Get or create session
     session = get_object_or_404(ChatSession, id=session_id)
@@ -163,3 +167,4 @@ def chatbot_query(request, *args, **kwargs):
     response.close = on_close   # Call `on_close()` after streaming completes
 
     return response
+

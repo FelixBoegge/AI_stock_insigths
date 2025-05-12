@@ -9,6 +9,20 @@ from drf_yasg.utils import swagger_auto_schema
 from .models import Profile, User, ChatSession
 from .serializers import ChatSessionSerializer, ChatMessageSerializer
 
+def create_chat_session(user_id, profile_id):
+    try:
+        profile = Profile.objects.get(id=profile_id)
+        user = User.objects.get(id=user_id)
+    except Profile.DoesNotExist:
+        return {"error": f"Profile with ID:{profile_id} not found"}, 404
+    except User.DoesNotExist:
+        return {"error": f"User with ID:{user_id} not found"}, 404
+
+    serializer = ChatSessionSerializer(data={"user_id": user_id, "profile_id": profile_id})
+    if serializer.is_valid():
+        serializer.save(profile=profile, user=user)
+        return serializer.data, 201
+    return serializer.errors, 400
 
 class ChatSessionView(APIView):
 
@@ -23,7 +37,7 @@ class ChatSessionView(APIView):
     """,
         manual_parameters=[
             openapi.Parameter(
-                'user_id', openapi.IN_QUERY,
+                'user_id', openapi.IN_PATH,
                 description="ID of the user to filter chat sessions by",
                 type=openapi.TYPE_STRING,
                 required=True
@@ -81,24 +95,8 @@ class ChatSessionView(APIView):
     def post(self, request):
         profile_id = request.data.get("profile_id")
         user_id = request.data.get("user_id")
-        if not profile_id:
-            return Response({"error": "profile_id is required"}, status=status.HTTP_400_BAD_REQUEST)
-        if not user_id:
-            return Response({"error": "user_id is required"}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
-            profile = Profile.objects.get(id=profile_id)
-            user = User.objects.get(id=user_id)
-        except Profile.DoesNotExist:
-            return Response({"error": f"Profile with ID:{profile_id} not found"}, status=status.HTTP_404_NOT_FOUND)
-        except User.DoesNotExist:
-            return Response({"error": f"User with ID:{user_id} not found"}, status=status.HTTP_404_NOT_FOUND)
-
-        serializer = ChatSessionSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save(profile=profile, user=user)
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        data, status_code = create_chat_session(user_id, profile_id)
+        return Response(data, status=status_code)
 
 
 class ChatSessionDetailView(APIView):
@@ -142,7 +140,7 @@ class ChatMessageView(APIView):
     """,
         manual_parameters=[
             openapi.Parameter(
-                'session_id', openapi.IN_QUERY,
+                'session_id', openapi.IN_PATH,
                 description="ID of the chat session to retrieve messages for",
                 type=openapi.TYPE_STRING,
                 required=True
@@ -164,3 +162,5 @@ class ChatMessageView(APIView):
         messages = chatSession.chat_messages.all().order_by('timestamp')
         serializer = ChatMessageSerializer(messages, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
