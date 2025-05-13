@@ -25,7 +25,7 @@ interface ProfileCardProps {
 }
 
 export function ProfileCard({ profile, onEdit, onDelete }: ProfileCardProps) {
-  const riskColor = {
+   const riskColor = {
     low: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
     medium:
       "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300",
@@ -61,7 +61,7 @@ export function ProfileCard({ profile, onEdit, onDelete }: ProfileCardProps) {
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
               <Identicon
-                seed={`${profile.profile_name}-${profile.risk_appetite}`}
+             seed={`${profile.profile_name}-${profile.risk_appetite}-${profile.id}`}
                 size={48}
                 className="rounded-lg"
               />
