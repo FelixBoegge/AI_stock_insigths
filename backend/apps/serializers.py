@@ -40,6 +40,12 @@ class UserSerializer(serializers.ModelSerializer):
         return super().update(instance, validated_data)
 
 
+class LoginResponseSerializer(serializers.Serializer):
+    user = UserSerializer()
+    refresh = serializers.CharField()
+    access = serializers.CharField()
+
+
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile

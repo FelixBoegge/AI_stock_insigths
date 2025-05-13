@@ -11,15 +11,40 @@ from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 
 from .models import User
-from .serializers import UserSerializer
+from .serializers import UserSerializer, LoginResponseSerializer
 
 
 User = get_user_model()
 MAX_LOGIN_ATTEMPTS = 5
 
+# Create a user------------------------------------------------------------------------------------------------------------------
+
 
 class UserView(APIView):
 
+    @swagger_auto_schema(
+        operation_summary="Create a new user",
+        operation_description="""
+        This endpoint will create a new user.
+        Please provide a User object in the request body.
+        The provided password will be hashed and stored securely in the database.
+        """,
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=["email", "password"],
+            properties={
+                'email': openapi.Schema(type=openapi.TYPE_STRING, format='email'),
+                'password': openapi.Schema(type=openapi.TYPE_STRING, format='password'),
+            },
+        ),
+        tags=['User'],
+        responses={
+            201: openapi.Response("User created successfully", UserSerializer),
+            400: "Invalid input",
+            409: "Email already taken"
+        },
+    )
+    # Create a user
     def post(self, request):
         email = request.data.get('email')
 
@@ -33,10 +58,28 @@ class UserView(APIView):
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+# Get a user---------------------------------------------------------------------------------------------------------------------
+
 
 class UserDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @swagger_auto_schema(
+        operation_summary="Get authenticated user",
+        operation_description="""
+        This is a protected endpoint. A JWT must be provided in the reqeust header:
+        Authorization: Bearer <access_token>
+        Upon successful authorization, the requesting user will be authenticated and the endpoint
+        returns the requesting user's User information.
+        """,
+        tags=['User'],
+        security=[{'Bearer': []}],
+        responses={
+            200: openapi.Response("User retrieved", UserSerializer),
+            404: "User not found"
+        },
+    )
+    # GET AUTHENTICATED USER
     def get(self, request):
         user = request.user
         if not user:
@@ -45,6 +88,22 @@ class UserDetailView(APIView):
         serializer = UserSerializer(user)
         return Response(serializer.data)
 
+# Delete a user------------------------------------------------------------------------------------------------------------------
+    @swagger_auto_schema(
+        operation_summary="Delete authenticated user",
+        operation_description="""
+        This is a protected endpoint. A JWT must be provided in the request header:
+        Authorization: Bearer <access_token>
+        Upon successful authorization, the requesting user will be authenticated and deleted.
+        """,
+        tags=['User'],
+        security=[{'Bearer': []}],
+        responses={
+            200: "User deleted successfully",
+            404: "User not found"
+        },
+    )
+    # DELETE AUTHENTICATED USER
     def delete(self, request):
         user = request.user
         if not user:
@@ -53,20 +112,47 @@ class UserDetailView(APIView):
         user.delete()
         return Response({"message": f"User '{user.email}' got deleted"}, status=status.HTTP_200_OK)
 
+# Login--------------------------------------------------------------------------------------------------------------------------
+
 
 class LoginView(APIView):
     """
     This endpoint takes an email and password. When the email exists and the password matches the user,
     the endpoint will return an access_token and a refresh_token. The access_token can be used in 
-    subsequent requestes to secured enpooints to authorize the requester. It also gives the targeted
+    subsequent requests to secured enpooints to authorize the requester. It also gives the targeted
     endpoint the ability to identify the requester.
     The access_token expires after a certain time (can be viewe in settings.py), no matter if it was used or not.
-    The issue a new access_token and refresh_token, an authorized request is made to Django native refresh endpoint,
+    To issue a new access_token and refresh_token, an authorized request must be made to  Django's native refresh endpoint (see urls.py),
     providing the current refresh_token. That endoint provides a new access_token and a new refresh_token.
-    It is called automatically, as soon as the access_token is expired and used.
 
     """
 
+    @swagger_auto_schema(
+        operation_summary="Authenticate user and return JWT",
+        operation_description="""
+        This endpoint can be called to issue JWT (access_token & refresh_token).
+        When successful, it return the requesters information as a User object, an access_token and a refresh_token.
+        The user info as well as both tokens should be stored by the client to make subsequent authenticated requests.
+        """,
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=["email", "password"],
+            properties={
+                "email": openapi.Schema(type=openapi.TYPE_STRING),
+                "password": openapi.Schema(type=openapi.TYPE_STRING),
+            },
+        ),
+        tags=['auth'],
+        responses={
+            200: openapi.Response(
+                description="Login successful",
+                schema=LoginResponseSerializer(),
+            ),
+            401: "Unauthorized or invalid credentials",
+            403: "Account locked",
+        },
+    )
+    # LOGIN
     def post(self, request):
         email = request.data.get("email")
         password = request.data.get("password")
@@ -109,10 +195,40 @@ class LoginView(APIView):
             "access": str(refresh.access_token),
         }, status=status.HTTP_200_OK)
 
+# Logout-------------------------------------------------------------------------------------------------------------------------
+
 
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @swagger_auto_schema(
+        operation_summary="Logout user by blacklisting refresh token",
+        operation_description="""
+        This is a protected endpoint. A JWT must be provided in the reqeust header:
+        Authorization: Bearer <access_token>
+        Upon successful authorization, the requesting user will be authenticated and the endpoint
+        logs out the user by blacklisting their refresh token.
+        The refresh token should be passed in the request body.
+
+        If valid, the token is blacklisted and the user is effectively logged out.
+        """,
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=["refresh"],
+            properties={
+                "refresh": openapi.Schema(type=openapi.TYPE_STRING, description="Refresh token to blacklist"),
+            },
+        ),
+        tags=['auth'],
+        security=[{'Bearer': []}],
+        responses={
+            205: openapi.Response(description="Successfully logged out"),
+            400: "Missing or invalid refresh token",
+            401: "Unauthorized",
+            500: "Unexpected server error"
+        }
+    )
+    # LOGOUT
     def post(self, request):
 
         # Fetches a valid refresh token

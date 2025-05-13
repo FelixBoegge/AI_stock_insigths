@@ -179,3 +179,17 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 APPEND_SLASH = False
+
+# SWAGGER settings
+SWAGGER_SETTINGS = {
+    'SECURITY_DEFINITIONS': {
+        'Bearer': {
+            'type': 'apiKey',
+            'name': 'Authorization',
+            'in': 'header',
+            'description': 'JWT Authorization header. Example: "Bearer <your_token>"',
+        }
+    },
+    'SECURITY_REQUIREMENTS': [{'Bearer': []}],  # <-- Optional, but recommended
+    'USE_SESSION_AUTH': False,  # <-- Important to hide default login
+}

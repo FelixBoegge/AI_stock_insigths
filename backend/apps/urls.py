@@ -7,6 +7,7 @@ from . import views_profile
 from . import views_chatSession
 from . import views_user
 
+
 urlpatterns = [
     # Chatbot Endpoints
     path('chatbot/query/', views.chatbot_query, name='chatbot-query'),
@@ -14,12 +15,13 @@ urlpatterns = [
          views.chatbot_query, name='chatbot-query-session'),
 
     # User Enpoints/ Login/ Logout
-    path('auth/register/', views_user.UserView.as_view(), name='register'),
+    path('register/', views_user.UserView.as_view(), name='register'),
+    path('user-detail/',
+         views_user.UserDetailView.as_view(), name='user-detail'),
     path('auth/login/', views_user.LoginView.as_view(), name='login'),
     path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('auth/logout/', views_user.LogoutView.as_view(), name='logout'),
-    path('auth/user/',
-         views_user.UserDetailView.as_view(), name='user-detail'),
+
 
     # User Profile Endpoints
     path('v1/profile/<uuid:user_id>/',
