@@ -28,6 +28,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',  # Must be at the top
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -35,7 +36,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'corsheaders.middleware.CorsMiddleware',  # Optional: if using CORS
 ]
 
 ROOT_URLCONF = 'backend.urls'
@@ -56,7 +56,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'backend.wsgi.application'
+WSGI_APPLICATION = 'aisi.wsgi.application'
 
 # Database
 # Ensure you're connecting to PostgreSQL with the proper credentials.
@@ -65,8 +65,8 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'aisi_db',
         'USER': 'postgres',
-        'PASSWORD': 'letmein11',
-        'HOST': 'localhost',  # This matches your Docker setup, make sure `db` matches the service name.
+        'PASSWORD': 'postgres',
+        'HOST': 'db',  # This matches your Docker setup, make sure `db` matches the service name.
         'PORT': 5432,
     }
 }
@@ -113,13 +113,45 @@ REST_FRAMEWORK = {
     ],
 }
 
-# Add other optional settings here as necessary, such as logging, CORS, etc.
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",  # Frontend running locally
-]
+# CORS Settings
+CORS_ALLOW_ALL_ORIGINS = True  # REMOVE THIS IN PRODUCTION
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_METHODS = [
+    'DELETE',
+    'GET',
+    'OPTIONS',
+    'PATCH',
+    'POST',
+    'PUT',
+]
+CORS_ALLOW_HEADERS = [
+    'accept',
+    'accept-encoding',
+    'authorization',
+    'content-type',
+    'dnt',
+    'origin',
+    'user-agent',
+    'x-csrftoken',
+    'x-requested-with',
+]
 
+CORS_EXPOSE_HEADERS = [
+    "Content-Type",
+    "X-CSRFToken",
+]
 
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:3000",  # Important if using CSRF
+]
+
+# Ensure CSRF cookie is set
+CSRF_COOKIE_SECURE = False  # Set to True in production
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SAMESITE = 'Lax'
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+APPEND_SLASH = False
+
