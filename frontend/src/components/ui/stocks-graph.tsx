@@ -139,4 +139,4 @@ export default function StocksGraph() {
         </div>
       </CardFooter>
     </Card>
-  );
+  )};
