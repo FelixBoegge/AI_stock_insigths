@@ -13,3 +13,4 @@ groq==0.20.0
 python-dotenv
 drf-yasg
 django-cors-headers
+djangorestframework-simplejwt

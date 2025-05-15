@@ -4,9 +4,13 @@
 		"pk": "00000000-0000-0000-0000-000000000000",
 		"fields": {
 			"email": "johndoe@example.com",
-			"password": "password123",
+			"password": "pbkdf2_sha256$600000$V3NnslJvgC7i$Xw4r5i4jT+Mkx93YdRpGwNFlopUJ9FSPAWah7sSflNo=",
 			"is_locked": false,
+			"is_active": true,
+      "is_staff": false,
+			"is_superuser": false,
 			"login_attempts": 0,
+			"last_login": "2025-03-25T12:00:00Z",
 			"created_at": "2025-03-25T12:00:00Z",
 			"updated_at": "2025-03-25T12:00:00Z"
 		}

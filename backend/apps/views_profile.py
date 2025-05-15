@@ -232,28 +232,6 @@ class ProfileDetailView(APIView):
 
 # -------------------------------------------------------------------------------------------------------------------------------------------
 
-# Get or Update User Profile
-@swagger_auto_schema(methods=['get', 'put'], tags=['User profile'])
-@api_view(['GET', 'PUT'])
-def get_or_update_user_profile(request, profile_id):
-    try:
-        profile = Profile.objects.get(id=profile_id)
-    except Profile.DoesNotExist:
-        return Response({"error": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
-
-    if request.method == 'GET':
-        serializer = ProfileSerializer(profile)
-        return Response(serializer.data)
-
-    elif request.method == 'PUT':
-        serializer = ProfileSerializer(
-            profile, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
 # List or Create Company Preferences
 @swagger_auto_schema(methods=['get', 'post'], tags=['company_preferences'])
 @api_view(['GET', 'POST'])
