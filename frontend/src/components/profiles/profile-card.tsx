@@ -21,28 +21,29 @@ import { Identicon } from "../ui/identicon";
 interface ProfileCardProps {
   profile: ProfileObjType;
   onEdit: (profile: ProfileObjType) => void;
-  onDelete: (profileId: string) => void;
+  onDelete: (userId: string, profileId: string) => void;
 }
 
 export function ProfileCard({ profile, onEdit, onDelete }: ProfileCardProps) {
-  const riskColor = {
-    Conservative:
-      "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
-    Moderate:
-      "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-    Aggressive:
+   const riskColor = {
+    low: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
+    medium:
       "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300",
-    "Very Aggressive":
-      "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
+    high: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
   }[profile.risk_appetite];
 
   const timeColor = {
-    "Short-term":
+    short:
       "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300",
-    "Medium-term":
+    medium:
       "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300",
-    "Long-term":
-      "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300",
+    long: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300",
+  }[profile.investment_time_horizon];
+
+  const timeHorizon = {
+    short: "Short-term",
+    medium: "Mid-term",
+    long: "Long-term",
   }[profile.investment_time_horizon];
 
   const formattedDate = format(new Date(profile.updated_at), "MMM d, yyyy");
@@ -60,7 +61,7 @@ export function ProfileCard({ profile, onEdit, onDelete }: ProfileCardProps) {
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
               <Identicon
-                seed={`${profile.profile_name}-${profile.risk_appetite}`}
+             seed={`${profile.profile_name}-${profile.risk_appetite}-${profile.id}`}
                 size={48}
                 className="rounded-lg"
               />
@@ -77,7 +78,7 @@ export function ProfileCard({ profile, onEdit, onDelete }: ProfileCardProps) {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => onDelete(profile.id)}
+              onClick={() => onDelete(profile.user, profile.id)}
               className="h-8 w-8 rounded-full opacity-70 hover:bg-destructive/10 hover:text-destructive hover:opacity-100"
             >
               <X className="h-4 w-4" />
@@ -87,13 +88,16 @@ export function ProfileCard({ profile, onEdit, onDelete }: ProfileCardProps) {
         <CardContent className="flex-grow">
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
-              <Badge variant="outline" className={cn("font-normal", riskColor)}>
+              <Badge
+                variant="outline"
+                className={cn("font-normal capitalize", riskColor)}
+              >
                 <TrendingUp className="mr-1 h-3 w-3" />
                 {profile.risk_appetite}
               </Badge>
               <Badge variant="outline" className={cn("font-normal", timeColor)}>
                 <Clock className="mr-1 h-3 w-3" />
-                {profile.investment_time_horizon}
+                {timeHorizon}
               </Badge>
             </div>
 
@@ -101,18 +105,24 @@ export function ProfileCard({ profile, onEdit, onDelete }: ProfileCardProps) {
               <h4 className="mb-1 text-sm font-medium text-muted-foreground">
                 Preferences
               </h4>
-              <p className="text-sm">{profile.preferences}</p>
+              <p className="text-sm">
+                {profile.esg_preferences.length === 0
+                  ? "N/A"
+                  : profile.esg_preferences}
+              </p>
             </div>
 
             <div>
               <h4 className="mb-1 text-sm font-medium text-muted-foreground">
                 Stock Types
               </h4>
-              <p className="text-sm">{profile.stock_types}</p>
+              <p className="text-sm">
+                {profile.stock_types.length === 0 ? "N/A" : profile.stock_types}
+              </p>
             </div>
           </div>
         </CardContent>
-        <CardFooter className="flex items-center justify-between border-t pt-1">
+        <CardFooter className="flex items-center justify-between border-t py-2">
           <span className="text-xs text-muted-foreground">
             Updated {formattedDate}
           </span>

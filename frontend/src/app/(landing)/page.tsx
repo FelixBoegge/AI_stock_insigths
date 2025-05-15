@@ -36,7 +36,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
         <div className="container relative mx-auto max-w-5xl">
           <div className="text-center">
-            <h1 className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-6xl">
+            <h1 className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-6xl sm:leading-[1.4]">
               AI-Powered Stock Market Insights
             </h1>
             <p className="mt-6 text-lg leading-8 text-muted-foreground">

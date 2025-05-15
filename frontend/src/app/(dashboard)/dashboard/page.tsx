@@ -1,3 +1,210 @@
+"use client";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { motion } from "framer-motion";
+import { useProfiles } from "@/hooks/data/use-profiles";
+import { Skeleton } from "@/components/ui/skeleton";
+
+import { useEffect } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { Identicon } from "@/components/ui/identicon";
+import {
+  ChevronRightIcon,
+  Clock,
+  SettingsIcon,
+  TrendingUp,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import Image from "next/image";
+import { companyDomains } from "@/constants";
+
 export default function Dashboard() {
-  return <div className="bg-transparent">Dashboard</div>;
+  const {
+    data: profiles,
+    isLoading,
+    isError,
+  } = useProfiles("00000000-0000-0000-0000-000000000000");
+  const { toast } = useToast();
+  useEffect(() => {
+    if (isError) {
+      toast({
+        title: "Error",
+        description: "Failed to load profiles. Please try again later.",
+        variant: "destructive",
+      });
+    }
+  }, [isError, toast]);
+
+  const riskColor = {
+    low: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
+    medium:
+      "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300",
+    high: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
+  };
+
+  const timeColor = {
+    short:
+      "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300",
+    medium:
+      "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300",
+    long: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300",
+  };
+
+  const timeHorizon = {
+    short: "Short-term",
+    medium: "Mid-term",
+    long: "Long-term",
+  };
+
+
+  return (
+    <div className="to-muted text-foreground">
+      <div className="container mx-auto px-6 py-12">
+        {/* Header Section */}
+        <motion.div
+          className="mb-20 text-center"
+          initial={{ opacity: 0, y: -50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+        >
+          <h1 className="mb-4 text-5xl font-bold text-primary">
+            Welcome, Sruti.
+          </h1>
+          <p className="text-2xl text-muted-foreground">
+            This is your dashboard. Manage your profiles and view your favorite
+            stocks effortlessly.
+          </p>
+        </motion.div>
+
+        {/* Content Section */}
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+          {/* Profile Management */}
+          <motion.div
+            className="rounded-lg bg-card p-6 shadow-lg"
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <h2 className="mb-6 text-center text-2xl font-semibold text-primary">
+              Manage Your Profiles
+            </h2>
+            <ScrollArea className="max-h-[calc(100dvh-40rem)]  overflow-y-auto">
+              {isLoading ? (
+                Array.from({ length: 5 }).map((_, index) => (
+                  <Skeleton key={index} className="mb-4 h-20 w-full" />
+                ))
+              ) : isError || !profiles || profiles.length === 0 ? (
+                <p className="text-center text-muted-foreground">
+                  {isError ? "Failed to load profiles." : "No profiles found."}
+                </p>
+              ) : (
+                profiles.map((profile, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: index * 0.1 }}
+                  >
+                    <Card className="relative mb-4 w-full overflow-hidden border-none bg-card transition-shadow hover:bg-muted hover:shadow-lg">
+                      {/* Angled Opaque Identicon Background */}
+
+                      <Identicon
+                        seed={`${profile.profile_name}-${profile.risk_appetite}-${profile.id}`}
+                        size={58}
+                        className="absolute right-1 bottom-10 z-10 -rotate-12 scale-[2.5] transform opacity-40"
+                      />
+
+                      <CardHeader className="">
+                        <CardTitle className="z-10 text-xl text-foreground">
+                          {profile.profile_name}
+                        </CardTitle>
+                        <div className="mt-2 flex items-center justify-between">
+                          <div className="flex flex-wrap gap-2">
+                            <Badge
+                              variant="outline"
+                              className={cn(
+                                "font-normal capitalize",
+                                riskColor[profile.risk_appetite],
+                              )}
+                            >
+                              <TrendingUp className="mr-1 h-3 w-3" />
+                              {profile.risk_appetite}
+                            </Badge>
+                            <Badge
+                              variant="outline"
+                              className={cn(
+                                "font-normal",
+                                timeColor[profile.investment_time_horizon],
+                              )}
+                            >
+                              <Clock className="mr-1 h-3 w-3" />
+                              {timeHorizon[profile.investment_time_horizon]}
+                            </Badge>
+                          </div>
+                        </div>
+                      </CardHeader>
+
+                      <CardContent className="z-10">
+                        <p className="text-muted-foreground">
+                          View and manage your profile settings.
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))
+              )}
+            </ScrollArea>
+          </motion.div>
+
+          {/* Favorite Stocks */}
+          <motion.div
+            className="rounded-lg bg-card p-6 shadow-lg"
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <h2 className="mb-6 text-center text-2xl font-semibold text-primary">
+              View Your Favourite Stocks
+            </h2>
+            <ScrollArea className="max-h-[calc(100dvh-40rem)] overflow-y-auto">
+              {["AAPL", "GOOGL", "NVDA"].map((stock, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: index * 0.1 }}
+                >
+                  <Card className="relative mb-4 w-full overflow-hidden border-none bg-card transition-shadow hover:bg-muted hover:shadow-lg">
+                    {/* Angled Opaque Logo Background */}
+                    <Image
+                      src={`https://cdn.simpleicons.org/${companyDomains[stock]}/fff`}
+                      alt={`${stock} logo`}
+                      width={58}
+                      height={58}
+                      className="absolute mix-blend-difference right-5 bottom-2 z-10 -rotate-12 scale-[2] transform opacity-20"
+                    
+                    />
+
+                    <CardHeader className="">
+                      <CardTitle className="z-10 text-xl text-foreground">
+                        {stock}
+                      </CardTitle>
+                    </CardHeader>
+
+                    <CardContent className="z-10">
+                      <p className="text-muted-foreground">
+                        View stock details and performance
+                      </p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </ScrollArea>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
 }
