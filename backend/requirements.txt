@@ -13,6 +13,6 @@ groq==0.20.0
 python-dotenv
 drf-yasg
 django-cors-headers
+djangorestframework-simplejwt
 pprintpp
-
 requests_cache>=1.1
