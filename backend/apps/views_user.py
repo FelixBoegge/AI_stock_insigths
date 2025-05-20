@@ -39,9 +39,9 @@ class UserView(APIView):
         ),
         tags=['User'],
         responses={
-            201: openapi.Response("User created successfully", UserSerializer),
-            400: "Invalid input",
-            409: "Email already taken"
+            201: openapi.Response("User created successfully.", UserSerializer),
+            400: "Invalid input.",
+            409: "Email already taken."
         },
     )
     # Create a user
@@ -50,7 +50,7 @@ class UserView(APIView):
 
         # Check if email is already taken
         if (User.objects.filter(email=email).exists()):
-            return Response({'error': f"Email: '{email}' is already taken"}, status=status.HTTP_409_CONFLICT)
+            return Response({'error': f"Email: '{email}' is already taken."}, status=status.HTTP_409_CONFLICT)
 
         serializer = UserSerializer(data=request.data)
         if serializer.is_valid():
@@ -76,14 +76,14 @@ class UserDetailView(APIView):
         security=[{'Bearer': []}],
         responses={
             200: openapi.Response("User retrieved", UserSerializer),
-            404: "User not found"
+            404: "User not found."
         },
     )
     # GET AUTHENTICATED USER
     def get(self, request):
         user = request.user
         if not user:
-            return Response({"error": "No user found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": "User not found."}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = UserSerializer(user)
         return Response(serializer.data)
@@ -99,18 +99,70 @@ class UserDetailView(APIView):
         tags=['User'],
         security=[{'Bearer': []}],
         responses={
-            200: "User deleted successfully",
-            404: "User not found"
+            200: "User deleted successfully.",
+            404: "User not found."
         },
     )
     # DELETE AUTHENTICATED USER
     def delete(self, request):
         user = request.user
         if not user:
-            return Response({"error": "No user found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": "No user found."}, status=status.HTTP_404_NOT_FOUND)
 
         user.delete()
-        return Response({"message": f"User '{user.email}' got deleted"}, status=status.HTTP_200_OK)
+        return Response({"message": f"User '{user.email}' got deleted."}, status=status.HTTP_200_OK)
+
+
+# Change password of a user------------------------------------------------------------------------------------------------------
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @swagger_auto_schema(
+        operation_summary="Change the password of authenticated user",
+        operation_description="""
+        This is a protected endpoint. A JWT must be provided in the request header:
+        Authorization: Bearer <access_token>
+        Upon successful authorization, the password of the requesting user will be changed if:
+         - old password is provided
+         - old password matches the stored password
+         - new password is provided
+        """,
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=["old_password", "new_password"],
+            properties={
+                'old_password': openapi.Schema(type=openapi.TYPE_STRING, format='password'),
+                'new_password': openapi.Schema(type=openapi.TYPE_STRING, format='password'),
+            },
+        ),
+        tags=['User'],
+        security=[{'Bearer': []}],
+        responses={
+            200: "Password was successfully changed.",
+            400: "Old and new password are required.",
+            403: "Old password is incorrect.",
+            404: "User not found."
+        },
+    )
+    # CHANGE PASSWORD OF AUTHENTICATED USER
+    def patch(self, request):
+        user = request.user
+        old_password = request.data.get("old_password")
+        new_password = request.data.get("new_password")
+        if not user:
+            return Response({"error": "No user found."}, status=status.HTTP_404_NOT_FOUND)
+
+        if not old_password or not new_password:
+            return Response({"error": "Old and new password are required."}, status=400)
+
+        if not user.check_password(old_password):
+            return Response({"error": "Old password is incorrect."}, status=403)
+
+        user.set_password(new_password)
+        user.save()
+        return Response({"message": "Password changed successfully."}, status=200)
+
+# AUTHENTICATION=================================================================================================================
 
 # Login--------------------------------------------------------------------------------------------------------------------------
 
@@ -145,11 +197,11 @@ class LoginView(APIView):
         tags=['auth'],
         responses={
             200: openapi.Response(
-                description="Login successful",
+                description="Login successful.",
                 schema=LoginResponseSerializer(),
             ),
-            401: "Unauthorized or invalid credentials",
-            403: "Account locked",
+            401: "Unauthorized or invalid credentials.",
+            403: "Account locked.",
         },
     )
     # LOGIN
@@ -174,7 +226,7 @@ class LoginView(APIView):
             if user.login_attempts >= MAX_LOGIN_ATTEMPTS:
                 user.is_locked = True
             user.save()
-            return Response({"error": "Invalid credentials"}, status=status.HTTP_401_UNAUTHORIZED)
+            return Response({"error": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
 
         # Successful login
         user.login_attempts = 0
@@ -183,7 +235,7 @@ class LoginView(APIView):
         user.save()
 
         if not isinstance(user, User):
-            return Response({"error": "Invalid user type"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": "Invalid user type."}, status=status.HTTP_400_BAD_REQUEST)
 
         # Generate JWT
         refresh = RefreshToken.for_user(user)
@@ -222,10 +274,10 @@ class LogoutView(APIView):
         tags=['auth'],
         security=[{'Bearer': []}],
         responses={
-            205: openapi.Response(description="Successfully logged out"),
-            400: "Missing or invalid refresh token",
-            401: "Unauthorized",
-            500: "Unexpected server error"
+            205: openapi.Response(description="Successfully logged out."),
+            400: "Missing or invalid refresh token.",
+            401: "Unauthorized.",
+            500: "Unexpected server error."
         }
     )
     # LOGOUT
@@ -234,15 +286,15 @@ class LogoutView(APIView):
         # Fetches a valid refresh token
         refresh_token = request.data["refresh"]
         if not refresh_token:
-            return Response({"error": "Refresh token is required"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": "Refresh token is required."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             token = RefreshToken(refresh_token)
             # Blacklists the provided refresh token which effectivlely loggs out the user
             token.blacklist()
-            return Response({"message": "Successfully logged out"}, status=status.HTTP_205_RESET_CONTENT)
+            return Response({"message": "Successfully logged out."}, status=status.HTTP_205_RESET_CONTENT)
 
         except TokenError as e:
-            return Response({"error": f"Token error: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": f"Token error: {str(e)}."}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
-            return Response({"error": f"Unexpected error: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response({"error": f"Unexpected error: {str(e)}."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

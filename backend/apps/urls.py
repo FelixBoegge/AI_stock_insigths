@@ -18,6 +18,8 @@ urlpatterns = [
     path('register/', views_user.UserView.as_view(), name='register'),
     path('user-detail/',
          views_user.UserDetailView.as_view(), name='user-detail'),
+    path('change-password/', views_user.ChangePasswordView.as_view(),
+         name='change-password'),
     path('auth/login/', views_user.LoginView.as_view(), name='login'),
     path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('auth/logout/', views_user.LogoutView.as_view(), name='logout'),
