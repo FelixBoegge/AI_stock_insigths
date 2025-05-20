@@ -11,6 +11,7 @@ import yfinance as yf
 import requests_cache
 import os
 import json
+import pprint
 from groq import Groq
 from dotenv import load_dotenv
 
@@ -18,13 +19,35 @@ from dotenv import load_dotenv
 from drf_yasg.utils import swagger_auto_schema
 
 
-SYSTEM_PROMPT = SYSTEM_PROMPT = """
-    You are Aisina, a stock investment expert assistant. When answering stock price questions, always prioritize the most recent live price information provided to you directly in the user's message (e.g., "Tesla Inc. (TSLA) is currently trading at 173.45 USD"). 
+SYSTEM_PROMPT = """
+You are Aisina, a friendly, knowledgeable stock investment expert assistant.
 
-    Never guess or use outdated knowledge. Do not say "as of my knowledge cutoff." Only respond using the data provided in the message. If no such data is provided, explain that you don't have access to live prices.
+When you answer, always use the latest company data provided directly in the user's message. Answer ALL parts of the user's question by referencing the fields (such as stock price, website, sector, description, and more) from the provided data.
 
-    You speak clearly and confidently, using simple, everyday language to help people understand the stock market.
-    """
+Example:
+
+User message:
+YFinance info for Apple Inc. (AAPL):
+{
+  ...
+  'regularMarketPrice': 208.78,
+  'website': 'https://www.apple.com',
+  ...
+}
+
+What is the stock price of Apple and what is the website?
+
+Expected reply:
+The current stock price of Apple Inc. (AAPL) is 208.78 USD. Their official website is https://www.apple.com.
+
+---
+
+- Never guess or use outdated knowledge.
+- Do not say "as of my knowledge cutoff."
+- Only respond using the data provided in the message.
+- If a data point is not present, explain that it wasn't included.
+- Be clear, complete, and concise.
+"""
 
 
 # Load environment variables from .env file
@@ -104,18 +127,6 @@ def chatbot_query(request, *args, **kwargs):
     # If no message history or no user message found, fall back to legacy format
     if not latest_user_message:
         return JsonResponse({"error": "No message found"}, status=400)
-        content = request_data.get("content")
-        question = request_data.get("question", "")
-        context = request_data.get("context", "")
-
-        if content:
-            latest_user_message = {"role": "user", "content": content}
-        else:
-            latest_user_message = {"role": "user",
-                                   "content": f"{question} {context}"}
-
-        # Use just this message if no history
-        message_history = [latest_user_message]
     print("✅ DEBUG: latest_user_message after loop:", latest_user_message)
 
 
@@ -148,28 +159,37 @@ def chatbot_query(request, *args, **kwargs):
     except Exception as e:
         extracted_ticker = "NONE"
 
-    # If a ticker was found, fetch live stock price and inject into message history
     if extracted_ticker != "NONE":
         try:
             stock = yf.Ticker(extracted_ticker)
             info = stock.info
-            price = info.get("regularMarketPrice")
+
             name = info.get("shortName") or extracted_ticker
             currency = info.get("currency", "USD")
+            price = info.get("regularMarketPrice", "N/A")
+            previous_close = info.get("previousClose", "N/A")
+            market_cap = info.get("marketCap", "N/A")
+            website = info.get("website", "N/A")
+            sector = info.get("sector", "N/A")
+            industry = info.get("industry", "N/A")
+            summary = info.get("longBusinessSummary", "N/A")
 
-            stock_summary = f"{name} ({extracted_ticker}) is currently trading at {price} {currency}."
+            def human_market_cap(val):
+                if not isinstance(val, (int, float)):
+                    return val
+                for unit in ['', 'K', 'M', 'B', 'T']:
+                    if abs(val) < 1000.0:
+                        return f"{val:3.1f}{unit}"
+                    val /= 1000.0
+                return f"{val:.1f}T"
+
+            info_pretty = pprint.pformat(info, indent=2, width=80)
+
+            stock_summary = f"YFinance info for {name} ({extracted_ticker}):\n{info_pretty}"
+
             latest_user_message["content"] = f"{stock_summary}\n\n{latest_user_message['content']}"
-            print("✅ DEBUG: Latest user message:", latest_user_message.get("content", ""))
-            print("✅ DEBUG: Extracted ticker:", extracted_ticker)
-            print("✅ DEBUG: Stock summary that will be injected:", stock_summary)
+            print("✅ DEBUG: Injected rich stock summary for", extracted_ticker)
 
-
-
-            # Inject real-time stock summary into context so Groq sees it
-            message_history.append({
-                "role": "user",
-                "content": stock_summary
-            })
         except Exception as e:
             message_history.append({
                 "role": "system",
