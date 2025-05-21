@@ -4,6 +4,7 @@ import { createContext, useContext, useState } from "react";
 import { useChat, UseChatOptions } from "@ai-sdk/react";
 import { ChatRequestOptions, Message, UIMessage } from "ai";
 import { fetchChatHistory } from "@/api/fetchers/chat";
+import { useSession } from "next-auth/react";
 
 type ChatbotState = {
   isOpen: boolean;
@@ -50,12 +51,13 @@ export function ChatbotProvider({
   const [isLoadingChat, setIsLoadingChat] = useState(false);
 
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
-
+  const { data } = useSession();
+  const userId = data?.user.id ?? "";
   const newChatConfig: UseChatOptions = {
     api: "http://localhost:8000/api/chatbot/query/",
     streamProtocol: "text",
     body: {
-      user_id: "00000000-0000-0000-0000-000000000000",
+      user_id: userId,
       profile_id: "00000000-0000-0000-0000-000000000001",
     },
     id: "new-chat",
