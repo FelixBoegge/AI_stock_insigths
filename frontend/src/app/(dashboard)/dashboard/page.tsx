@@ -90,7 +90,7 @@ export default function Dashboard() {
             <h2 className="mb-6 text-center text-2xl font-semibold text-primary">
               Manage Your Profiles
             </h2>
-            <ScrollArea className="max-h-[calc(100dvh-40rem)]  overflow-y-auto">
+            <ScrollArea className="max-h-[calc(100dvh-40rem)] min-h-[200px] overflow-y-auto">
               {isLoading ? (
                 Array.from({ length: 5 }).map((_, index) => (
                   <Skeleton key={index} className="mb-4 h-20 w-full" />
@@ -168,7 +168,7 @@ export default function Dashboard() {
             <h2 className="mb-6 text-center text-2xl font-semibold text-primary">
               View Your Favourite Stocks
             </h2>
-            <ScrollArea className="max-h-[calc(100dvh-40rem)] overflow-y-auto">
+            <ScrollArea className="max-h-[calc(100dvh-40rem)] min-h-[200px] overflow-y-auto">
               {["AAPL", "GOOGL", "NVDA"].map((stock, index) => (
                 <motion.div
                   key={index}
