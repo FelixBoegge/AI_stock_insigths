@@ -20,22 +20,64 @@ import { Input } from "@/components/ui/input";
 import { registerFormSchema } from "@/schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "@/hooks/use-toast";
+import api from "@/api/axios";
 
 export default function Register() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/signin";
+
   const form = useForm<z.infer<typeof registerFormSchema>>({
     resolver: zodResolver(registerFormSchema),
     defaultValues: {
       email: "",
       password: "",
       confirmPassword: "",
+      terms: true,
     },
   });
 
-  const onSubmit = (values: z.infer<typeof registerFormSchema>) => {
-    console.log(values);
+  const onSubmit = async (values: z.infer<typeof registerFormSchema>) => {
+    try {
+      // Extract only the data needed for backend registration
+      const registrationData = {
+        email: values.email,
+        password: values.password,
+        // Add any other fields your backend expects
+      };
+
+      // Use axios instance to register the user
+      await api.post("/register/", registrationData);
+
+      // Success toast
+      toast({
+        title: "Registration successful",
+        description: "Your account has been created. You can now sign in.",
+        variant: "default",
+      });
+
+      // Redirect to sign in page with success message
+      router.push(
+        `/signin?registered=true&email=${encodeURIComponent(values.email)}`,
+      );
+    } catch (error: any) {
+      // Extract error message from API response, if available
+      const errorMessage =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        "Registration failed. Please try again.";
+
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -43,11 +85,7 @@ export default function Register() {
       <Card className="w-full max-w-[400px]">
         <CardHeader>
           <Logo />
-          {/* Using card description for accessibility reasons.
-              I'm going to use sr-only so that it is not viewable on the front end. 
-              sr-only stands for screen reader only.
-              */}
-          <CardDescription className="sr-only">Sign in form.</CardDescription>
+          <CardDescription className="sr-only">Register form.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -61,9 +99,12 @@ export default function Register() {
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Input placeholder="Email Address" {...field} />
+                      <Input
+                        placeholder="Email Address"
+                        {...field}
+                        disabled={form.formState.isSubmitting}
+                      />
                     </FormControl>
-
                     <FormMessage />
                   </FormItem>
                 )}
@@ -78,6 +119,7 @@ export default function Register() {
                         placeholder="Password"
                         {...field}
                         type="password"
+                        disabled={form.formState.isSubmitting}
                       />
                     </FormControl>
                     <FormMessage />
@@ -94,6 +136,7 @@ export default function Register() {
                         placeholder="Confirm Password"
                         {...field}
                         type="password"
+                        disabled={form.formState.isSubmitting}
                       />
                     </FormControl>
                     <FormMessage />
@@ -111,6 +154,7 @@ export default function Register() {
                           id="terms"
                           checked={field.value}
                           onCheckedChange={field.onChange}
+                          disabled={form.formState.isSubmitting}
                         />
                       </FormControl>
                       <FormLabel>Accept terms and conditions</FormLabel>
@@ -121,9 +165,15 @@ export default function Register() {
               />
 
               <div className="flex items-center justify-between pt-7">
-                <Button type="submit">Register</Button>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Registering..." : "Register"}
+                </Button>
 
-                <Button variant={"link"} className="px-0">
+                <Button
+                  variant={"link"}
+                  className="px-0"
+                  disabled={form.formState.isSubmitting}
+                >
                   <Link href={"/signin"} aria-label="link to Sign in">
                     Back to Sign In
                   </Link>

@@ -35,7 +35,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_locked = models.BooleanField(default=False)
     is_superuser = models.BooleanField(default=False)
     login_attempts = models.IntegerField(default=0)
-    last_login = models.DateTimeField(default=timezone.now())
+    last_login = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -11,6 +11,7 @@ import { Identicon } from "../ui/identicon";
 import { ProfileObjType } from "@/types/entites";
 import { mockProfiles } from "@/lib/mock-data";
 import { useProfiles } from "@/hooks/data/use-profiles";
+import { useSession } from "next-auth/react";
 
 interface ProfileSelectorProps {
   selectedProfileId?: string;
@@ -21,9 +22,10 @@ export function ProfileSelector({
   selectedProfileId,
   onProfileSelect,
 }: ProfileSelectorProps) {
-  const { data: profiles } = useProfiles(
-    "00000000-0000-0000-0000-000000000000",
-  );
+  const { data } = useSession();
+  const userId = data?.user.id ?? "";
+
+  const { data: profiles } = useProfiles(userId);
   if (profiles)
     return (
       <Select value={selectedProfileId} onValueChange={onProfileSelect}>
