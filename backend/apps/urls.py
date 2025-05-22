@@ -15,14 +15,12 @@ urlpatterns = [
          views.chatbot_query, name='chatbot-query-session'),
 
     # User Enpoints/ Login/ Logout
-    path('register/', views_user.UserView.as_view(), name='register'),
-    path('user-detail/',
+    path('v1/register/', views_user.UserView.as_view(), name='register'),
+    path('v1/user-detail/',
          views_user.UserDetailView.as_view(), name='user-detail'),
-    path('change-password/', views_user.ChangePasswordView.as_view(),
-         name='change-password'),
-    path('auth/login/', views_user.LoginView.as_view(), name='login'),
-    path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-    path('auth/logout/', views_user.LogoutView.as_view(), name='logout'),
+    path('v1/auth/login/', views_user.LoginView.as_view(), name='login'),
+    path('v1/auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('v1/auth/logout/', views_user.LogoutView.as_view(), name='logout'),
 
 
     # User Profile Endpoints

@@ -31,8 +31,8 @@ export default async function StockOverviewPage({
   let news: NewsType[];
 
   try {
-    const response = await api.get(`/companies/${slug}`);
-    const res2 = await api.get(`/companies/${slug}/news`);
+    const response = await api.get(`/companies/${slug}/`);
+    const res2 = await api.get(`/companies/${slug}/news/`);
     
     news = res2.data;
     stock = response.data;
@@ -55,7 +55,7 @@ export default async function StockOverviewPage({
     displayName?: string;
     fiftyDayAverage?: number;
     twoHundredDayAverage?: number;
-    bid: number;
+    bid?: number;
     ask?: number;
     dayRange?: number;
     fiftyTwoWeekRange?: string;
@@ -329,9 +329,9 @@ export default async function StockOverviewPage({
       </div>
   
       {/* Raw Stock JSON (for debugging or inspection) */}
-       {/* <div>{JSON.stringify(stock)}</div>   */}
+      {/* <div>{JSON.stringify(stock)}</div>   */}
       {/* <div>{JSON.stringify(news[0])}</div> */}
     </div>
-  );
+  )};
 
 

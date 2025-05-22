@@ -9,14 +9,14 @@ import { ConversationItem } from "./conversation-item";
 import { Input } from "../ui/input";
 import { useChatSessions } from "@/hooks/data/use-chat-sessions";
 import { Skeleton } from "../ui/skeleton";
+import { useSession } from "next-auth/react";
 
 export function ChatHistory() {
   const { setShowHistory, showHistory, changeSession } = useChatbot();
-  const {
-    data: sessions,
-    isLoading,
-    isError,
-  } = useChatSessions("00000000-0000-0000-0000-000000000000");
+  const { data } = useSession();
+  const userId = data?.user.id ?? "";
+
+  const { data: sessions, isLoading, isError } = useChatSessions(userId);
 
   const renderChatSessions = () => {
     if (isLoading) {
