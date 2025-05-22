@@ -21,13 +21,11 @@ export function Identicon({ seed, size = 40, className }: IdenticonProps) {
 
     // Generate hue based on risk appetite if it's in the seed
     let h = 0;
-    if (seed.includes("Conservative")) {
-      h = 210; // Blue range
-    } else if (seed.includes("Moderate")) {
+     if (seed.includes("low")) {
       h = 120; // Green range
-    } else if (seed.includes("Aggressive")) {
+    } else if (seed.includes("medium")) {
       h = 30; // Orange range
-    } else if (seed.includes("Very Aggressive")) {
+    } else if (seed.includes("high")) {
       h = 0; // Red range
     } else {
       h = Math.abs(hash) % 360; // Random but deterministic hue

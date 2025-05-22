@@ -18,8 +18,11 @@ urlpatterns = [
     path('v1/register/', views_user.UserView.as_view(), name='register'),
     path('v1/user-detail/',
          views_user.UserDetailView.as_view(), name='user-detail'),
+<<<<<<< HEAD
     path('v1/change-password/', views_user.ChangePasswordView.as_view(),
          name='change-password'),
+=======
+>>>>>>> 31474f193e65fe3a7a197b0df8907a6a5a9ad7bd
     path('v1/auth/login/', views_user.LoginView.as_view(), name='login'),
     path('v1/auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('v1/auth/logout/', views_user.LogoutView.as_view(), name='logout'),

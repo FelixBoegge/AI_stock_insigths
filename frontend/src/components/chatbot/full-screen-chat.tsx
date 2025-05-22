@@ -14,6 +14,7 @@ import { Skeleton } from "../ui/skeleton";
 import { useChatSessions } from "@/hooks/data/use-chat-sessions";
 import LoadingChats from "./loding-chats";
 import { ProfileSelector } from "../profiles/profile-selector";
+import { useSession } from "next-auth/react";
 
 export function FullScreenChat() {
   const {
@@ -33,12 +34,10 @@ export function FullScreenChat() {
   const handleProfileSelect = (profileId: string) => {
     console.log("Selected profile:", profileId);
   };
+  const { data } = useSession();
+  const userId = data?.user.id ?? "";
 
-  const {
-    data: sessions,
-    isLoading,
-    isError,
-  } = useChatSessions("00000000-0000-0000-0000-000000000000");
+  const { data: sessions, isLoading, isError } = useChatSessions(userId);
 
   const renderChatSessions = () => {
     if (isLoading) {
