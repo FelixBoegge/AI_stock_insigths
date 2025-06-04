@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { companyDomains } from "@/constants";
+import { useRouter } from "next/navigation";
 
 export default function Dashboard() {
   const {
@@ -58,6 +59,7 @@ export default function Dashboard() {
     long: "Long-term",
   };
 
+    const router = useRouter();
 
   return (
     <div className="to-muted text-foreground">
@@ -176,7 +178,7 @@ export default function Dashboard() {
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <Card className="relative mb-4 w-full overflow-hidden border-none bg-card transition-shadow hover:bg-muted hover:shadow-lg">
+                  <Card className="relative mb-4 w-full overflow-hidden border-none bg-card transition-shadow hover:bg-muted hover:shadow-lg cursor-pointer" onClick={() => router.push(`/stocks/${stock}`)}>
                     {/* Angled Opaque Logo Background */}
                     <Image
                       src={`https://cdn.simpleicons.org/${companyDomains[stock]}/fff`}
