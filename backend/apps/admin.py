@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.apps import apps
+from django.conf import settings
 from django.contrib.admin.sites import site
+
 
 class UUIDAdmin(admin.ModelAdmin):
     # Ensure the list_display includes only the 'id' field and then the model's fields
@@ -10,8 +12,19 @@ class UUIDAdmin(admin.ModelAdmin):
         return ('id',) + default_display  # Add the 'id' (UUID) to the start
 
 # Automatically register all models with the custom UUIDAdmin
-def register_all_models():
+
+
+def register_all_project_models():
+    project_apps = [
+        app for app in settings.INSTALLED_APPS if app.startswith('apps')]
+
     for model in apps.get_models():
+        if model.__module__.split('.')[0] not in [app.split('.')[0] for app in project_apps]:
+            continue  # Skip 3rd-party models like SimpleJWT
+
+        if model in site._registry:
+            continue  # Already registered
+
         try:
             # Register each model with UUIDAdmin dynamically
             admin_class = UUIDAdmin
@@ -19,4 +32,5 @@ def register_all_models():
         except admin.sites.AlreadyRegistered:
             pass  # Skip models that are already registered
 
-register_all_models()
+
+register_all_project_models()

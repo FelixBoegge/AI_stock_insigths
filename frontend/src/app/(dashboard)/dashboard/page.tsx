@@ -20,13 +20,15 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { companyDomains } from "@/constants";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 export default function Dashboard() {
+  const { data } = useSession();
   const {
     data: profiles,
     isLoading,
     isError,
-  } = useProfiles("00000000-0000-0000-0000-000000000000");
+  } = useProfiles(data?.user.id ?? "");
   const { toast } = useToast();
   useEffect(() => {
     if (isError) {
@@ -71,8 +73,8 @@ export default function Dashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          <h1 className="mb-4 text-5xl font-bold text-primary">
-            Welcome, Sruti.
+          <h1 className="mb-4 text-5xl font-bold capitalize text-primary">
+            Welcome, {data?.user.email.split("@")[0]}.
           </h1>
           <p className="text-2xl text-muted-foreground">
             This is your dashboard. Manage your profiles and view your favorite
@@ -115,7 +117,7 @@ export default function Dashboard() {
                       <Identicon
                         seed={`${profile.profile_name}-${profile.risk_appetite}-${profile.id}`}
                         size={58}
-                        className="absolute right-1 bottom-10 z-10 -rotate-12 scale-[2.5] transform opacity-40"
+                        className="absolute bottom-10 right-1 z-10 -rotate-12 scale-[2.5] transform opacity-40"
                       />
 
                       <CardHeader className="">
@@ -185,8 +187,7 @@ export default function Dashboard() {
                       alt={`${stock} logo`}
                       width={58}
                       height={58}
-                      className="absolute mix-blend-difference right-5 bottom-2 z-10 -rotate-12 scale-[2] transform opacity-20"
-                    
+                      className="absolute bottom-2 right-5 z-10 -rotate-12 scale-[2] transform opacity-20 mix-blend-difference"
                     />
 
                     <CardHeader className="">

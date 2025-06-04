@@ -24,12 +24,13 @@ import { useProfiles } from "@/hooks/data/use-profiles";
 import { useDeleteProfile } from "@/hooks/data/use-delete-profile";
 import { useCreateProfile } from "@/hooks/data/use-create-profile";
 import { useUpdateProfile } from "@/hooks/data/use-update-profile";
+import { useSession } from "next-auth/react";
 
 export function ProfileManager() {
-  // const [profiles, setProfiles] = useState<ProfileObjType[]>(mockProfiles);
-  const { data: profiles } = useProfiles(
-    "00000000-0000-0000-0000-000000000000",
-  );
+  const { data } = useSession();
+  const userId = data?.user.id ?? "";
+  const { data: profiles, isLoading, isError } = useProfiles(userId);
+
   const { mutate: deleteProfile, isError: deleteError } = useDeleteProfile();
   const { mutate: createProfile, isError: createError } = useCreateProfile();
   const { mutate: updateProfile, isError: updateError } = useUpdateProfile();
@@ -126,7 +127,7 @@ export function ProfileManager() {
         <ProfileForm
           open={isFormOpen}
           onOpenChange={setIsFormOpen}
-          user="00000000-0000-0000-0000-000000000000"
+          user={userId}
           profile={editingProfile}
           onSubmit={handleFormSubmit}
         />
