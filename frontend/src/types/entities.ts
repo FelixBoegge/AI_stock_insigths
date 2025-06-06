@@ -291,3 +291,10 @@ export type ProfileFormValues = {
   preferences: string;
   stock_types: string;
 };
+
+export type StockObjType = {
+  id: string;
+  userId: string;
+  name: string;
+  shortName: string;
+};

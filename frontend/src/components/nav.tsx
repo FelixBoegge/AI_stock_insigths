@@ -158,6 +158,13 @@ const Navbar = ({ notificationCount = 0 }: NavbarProps) => {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
+                  <Link href="/stocks" className="flex flex-col">
+                    <span className="text-sm text-muted-foreground">
+                      Manage favourite stocks
+                    </span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
                   <LogoutButton
                     className="w-full cursor-pointer justify-start bg-transparent px-2 py-1.5 text-left shadow-none"
                     showConfirmation

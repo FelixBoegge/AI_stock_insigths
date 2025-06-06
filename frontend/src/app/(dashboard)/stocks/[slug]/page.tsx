@@ -9,7 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import api from "@/api/axios";
 import { notFound } from "next/navigation";
-import { CompanyInfo, NewsType } from "@/types/entites";
+import { CompanyInfo, NewsType } from "@/types/entities";
 import { StringLiteralUnion } from "shiki";
 import Link from "next/link";
 import {

@@ -1,4 +1,4 @@
-import { ProfileObjType } from "@/types/entites";
+import { ProfileObjType } from "@/types/entities";
 
 export const mockProfiles: ProfileObjType[] = [
   {

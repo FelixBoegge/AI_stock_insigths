@@ -1,6 +1,6 @@
 import { createProfile } from "@/api/mutations/profiles";
 import { profileFormSchema } from "@/schemas";
-import { ProfileObjType } from "@/types/entites";
+import { ProfileObjType } from "@/types/entities";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
