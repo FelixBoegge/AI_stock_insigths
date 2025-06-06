@@ -39,8 +39,10 @@ urlpatterns = [
          views_profile.update_or_delete_company_preference, name='company-preference-update-delete'),
 
     # User Favourite Stocks Endpoints
-    path('v1/stocks/<uuid:profile_id>/',
-         views_stock.list_or_create_favourite_stocks, name='favourite-stocks-list-create'),
+    path('v1/stocks/<uuid:user_id>/',
+         views_stock.StockView.as_view(), name='favourite-stocks-list-create'),
+     path('v1/stocks/<uuid:user_id>/<uuid:stock_id>/',
+           views_stock.StockDetailView.as_view(), name='favourite-stock-delete'),
 
     # yfinance Endpoints
     path("v1/companies/", views_company.get_companies_list, name="company-list"),

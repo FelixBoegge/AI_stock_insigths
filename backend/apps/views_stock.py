@@ -12,7 +12,7 @@ from .serializers import StockSerializer
 class StockView(APIView):
     # Get all Stocks for a specific User
     @swagger_auto_schema(
-        operation_summary="Get all stocks of a particular user.",
+        operation_summary="Get all favourite stocks of a particular user.",
         operation_description="""
         Retrieve all stocks associated with a specific user.
 
@@ -25,7 +25,7 @@ class StockView(APIView):
             openapi.Parameter(
                 name="user_id",
                 in_=openapi.IN_PATH,
-                description="The ID of the user whose stocks you want to retrieve.",
+                description="The ID of the user whose favourite stocks you want to retrieve.",
                 type=openapi.TYPE_STRING,
                 required=True
             ),
@@ -62,7 +62,7 @@ class StockView(APIView):
             type=openapi.TYPE_OBJECT,
             required=["user", "name", "short_version"],
             properties={
-                'user': openapi.Schema(type=openapi.TYPE_STRING),
+                'user_id': openapi.Schema(type=openapi.TYPE_STRING),
                 'name': openapi.Schema(type=openapi.TYPE_STRING),
                 'short_version': openapi.Schema(type=openapi.TYPE_STRING),
             },
@@ -79,27 +79,55 @@ class StockView(APIView):
             return Response({"error": f"User with ID:{user_id} not found"}, status=status.HTTP_404_NOT_FOUND)
 
         data = request.data.copy()
-        data['user'] = str(user.id)
         serializer = StockSerializer(data=data)
         if serializer.is_valid():
-            serializer.save()
+            serializer.save(user=user)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-@swagger_auto_schema(methods=['get', 'post'], tags=["Favourite Stocks"])
-@api_view(['GET', 'POST'])
-def list_or_create_favourite_stocks(request, profile_id):
-    """
-    List or create favourite stocks for a specific user profile.
-    """
-    if request.method == 'GET':
-        stocks = Stock.objects.filter(profile_id=profile_id)
-        serializer = StockSerializer(stocks, many=True)
-        return Response(serializer.data)
 
-    elif request.method == 'POST':
-        serializer = StockSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save(profile_id=profile_id)
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+class StockDetailView(APIView):
+    @swagger_auto_schema(
+        operation_summary="Delete a specific stock for a user.",
+        operation_description="""
+        Delete a specific stock associated with a user.
+
+        Example: DELETE /api/stocks/{user_id}/{stock_id}/
+
+        Returns a success message if the stock was deleted.
+        """,
+        tags=["Stock"],
+        manual_parameters=[
+            openapi.Parameter(
+                name="user_id",
+                in_=openapi.IN_PATH,
+                description="The ID of the user whose stock you want to delete.",
+                type=openapi.TYPE_STRING,
+                required=True
+            ),
+            openapi.Parameter(
+                name="stock_id",
+                in_=openapi.IN_PATH,
+                description="The ID of the stock to delete.",
+                type=openapi.TYPE_STRING,
+                required=True
+            ),
+        ],
+        responses={
+            204: "No Content – Stock deleted successfully.",
+            404: "Not Found – User or stock with the given ID/name does not exist."
+        }
+    )
+    def delete(self, request, user_id, stock_id):
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return Response({"error": f"User with ID:{user_id} not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            stock = Stock.objects.get(user=user, id=stock_id)
+            stock.delete()
+            return Response({"message": "Stock deleted successfully"}, status=status.HTTP_204_NO_CONTENT)
+        except Stock.DoesNotExist:
+            return Response({"error": f"Stock with name '{stock.name}' not found for user {user_id}"}, status=status.HTTP_404_NOT_FOUND)
+        

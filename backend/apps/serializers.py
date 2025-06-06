@@ -81,7 +81,7 @@ class StockSerializer(serializers.ModelSerializer):
     class Meta:
         model = Stock
         fields = ['id', 'user', 'name', 'short_version']
-        read_only_fields = ['id', 'user', 'name', 'short_version']
+        read_only_fields = ['id', 'user']
         extra_kwargs = {
             'user': {'required': True, 'allow_null': False},
             'name': {'required': True, 'allow_blank': False},
