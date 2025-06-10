@@ -9,26 +9,26 @@ import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Identicon } from "@/components/ui/identicon";
 import {
-  ChevronRightIcon,
   Clock,
-  SettingsIcon,
   TrendingUp,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { companyDomains } from "@/constants";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useStock } from "@/hooks/data/use-stocks";
 
 export default function Dashboard() {
   const { data } = useSession();
+  const userId = data?.user.id;
   const {
     data: profiles,
     isLoading,
     isError,
   } = useProfiles(data?.user.id ?? "");
+  const { data: favourites } = useStock(userId ?? "");
   const { toast } = useToast();
   useEffect(() => {
     if (isError) {
@@ -173,17 +173,17 @@ export default function Dashboard() {
               View Your Favourite Stocks
             </h2>
             <ScrollArea className="max-h-[100dvh] min-h-[200px] overflow-y-auto">
-              {["AAPL", "GOOGL", "NVDA", "MSFT"].map((stock, index) => (
+              {favourites?.map((stock, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <Card className="relative mb-4 w-full overflow-hidden border-none bg-card transition-shadow hover:bg-muted hover:shadow-lg cursor-pointer" onClick={() => router.push(`/stocks/${stock}`)}>
+                  <Card className="relative mb-4 w-full overflow-hidden border-none bg-card transition-shadow hover:bg-muted hover:shadow-lg cursor-pointer" onClick={() => router.push(`/stocks/${stock.short_version.toLowerCase()}`)}>
                     {/* Angled Opaque Logo Background */}
                     <Image
-                      src={`https://cdn.simpleicons.org/${companyDomains[stock]}/fff`}
+                      src={`https://cdn.simpleicons.org/${companyDomains[stock.short_version]}/fff`}
                       alt={`${stock} logo`}
                       width={58}
                       height={58}
@@ -192,7 +192,7 @@ export default function Dashboard() {
 
                     <CardHeader className="">
                       <CardTitle className="z-10 text-xl text-foreground">
-                        {stock}
+                        {stock.name} ({stock.short_version})
                       </CardTitle>
                     </CardHeader>
 

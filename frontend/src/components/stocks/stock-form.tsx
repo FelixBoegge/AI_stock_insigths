@@ -20,6 +20,39 @@ interface StockFormProps {
     onSubmit: (values: z.infer<typeof stockFormSchema>) => void;
 }
 
+const supported = {
+    "Apple Inc." : "AAPL",
+    "Amgen Inc." : "AMGN",
+    "Amazon.com Inc." : "AMZN",
+    "American Express Company" : "AXP",
+    "Boeing Company" : "BA",
+    "Caterpillar Inc." : "CAT",
+    "Salesforce.com Inc." : "CRM",
+    "Cisco Systems Inc." : "CSCO",
+    "Chevron Corporation" : "CVX",
+    "The Walt Disney Company" : "DIS",
+    "Goldman Sachs Group Inc." : "GS",
+    "The Home Depot Inc." : "HD",
+    "Honeywell International Inc." : "HON",
+    "International Business Machines Corporation" : "IBM",
+    "Johnson & Johnson" : "JNJ",
+    "JPMorgan Chase & Co." : "JPM",
+    "The Coca-Cola Company" : "KO",
+    "McDonald's Corporation" : "MCD",
+    "3M Company" : "MMM",
+    "Merck & Co. Inc." : "MRK",
+    "Microsoft Corporation" : "MSFT",
+    "Nike Inc." : "NKE",
+    "NVIDIA Corporation" : "NVDA",
+    "Procter & Gamble Company" : "PG",
+    "Sherwin-Williams Company" : "SHW",
+    "The Travelers Companies Inc." : "TRV",
+    "UnitedHealth Group Incorporated" : "UNH",
+    "Visa Inc." : "V",
+    "Verizon Communications Inc." : "VZ",
+    "Walmart Inc." : "WMT"
+};
+
 export function StockForm({ open, user_id, stock, onSubmit, onOpenChange }: StockFormProps) {
     const form = useForm<z.infer<typeof stockFormSchema>>({
         resolver: zodResolver(stockFormSchema),
@@ -78,7 +111,25 @@ export function StockForm({ open, user_id, stock, onSubmit, onOpenChange }: Stoc
                                 <FormItem>
                                     <FormLabel>Stock Name</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Enter stock name" {...field} />
+                                        <select
+                                            className="w-full border rounded px-3 py-2"
+                                            value={field.value}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                field.onChange(value);
+                                                form.setValue(
+                                                    "short_version",
+                                                    supported[value as keyof typeof supported] || ""
+                                                );
+                                            }}
+                                        >
+                                            <option value="">Select stock name</option>
+                                            {Object.keys(supported).map((name) => (
+                                                <option key={name} value={name}>
+                                                    {name}
+                                                </option>
+                                            ))}
+                                        </select>
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
