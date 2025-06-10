@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Form } from "@/components/ui/form";
@@ -13,27 +14,38 @@ import { Input } from "../ui/input";
 
 interface StockFormProps {
     open: boolean;
-    user: string;
+    user_id: string;
     stock?: StockObjType;
     onOpenChange: (open: boolean) => void;
     onSubmit: (values: z.infer<typeof stockFormSchema>) => void;
 }
 
-export function StockForm({ open, user, stock, onSubmit, onOpenChange }: StockFormProps) {
+export function StockForm({ open, user_id, stock, onSubmit, onOpenChange }: StockFormProps) {
     const form = useForm<z.infer<typeof stockFormSchema>>({
         resolver: zodResolver(stockFormSchema),
-        defaultValues: stock
-            ? {
-                user,
-                stock_name: stock.name,
-                stock_short_name: stock.shortName,
-            }
-            : {
-                user,
-                stock_name: "",
-                stock_short_name: "",
-            },
+        defaultValues: {
+            user_id: user_id,
+            name: "",
+            short_version: "",
+        },
     });
+
+    // Reset form values when stock or user_id changes
+    useEffect(() => {
+        form.reset(
+            stock
+                ? {
+                    user_id: user_id,
+                    name: stock.name ?? "",
+                    short_version: stock.short_version ?? "",
+                }
+                : {
+                    user_id: user_id,
+                    name: "",
+                    short_version: "",
+                }
+        );
+    }, [stock, user_id, form]);
 
     const handleSubmit = (values: z.infer<typeof stockFormSchema>) => {
         onSubmit(values);
@@ -42,7 +54,7 @@ export function StockForm({ open, user, stock, onSubmit, onOpenChange }: StockFo
     };
 
     return (
-        <Dialog open={open} onOpenChange={() => form.reset()}>
+        <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
                     <DialogTitle>
@@ -61,7 +73,7 @@ export function StockForm({ open, user, stock, onSubmit, onOpenChange }: StockFo
                     >
                         <FormField
                             control={form.control}
-                            name="stock_name"
+                            name="name"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Stock Name</FormLabel>
@@ -74,7 +86,7 @@ export function StockForm({ open, user, stock, onSubmit, onOpenChange }: StockFo
                         />
                         <FormField
                             control={form.control}
-                            name="stock_short_name"
+                            name="short_version"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Stock Short Name</FormLabel>
@@ -88,14 +100,14 @@ export function StockForm({ open, user, stock, onSubmit, onOpenChange }: StockFo
 
                         <DialogFooter>
                             <Button
-                            variant="outline"
-                            type="button"
-                            onClick={() => onOpenChange(false)}
+                                variant="outline"
+                                type="button"
+                                onClick={() => onOpenChange(false)}
                             >
-                            Cancel
+                                Cancel
                             </Button>
                             <Button type="submit" disabled={!form.formState.isDirty}>
-                            {stock ? "Update Stock" : "Add Stock"}
+                                {stock ? "Update Stock" : "Add Stock"}
                             </Button>
                         </DialogFooter>
                     </form>

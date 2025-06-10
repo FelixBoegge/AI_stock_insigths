@@ -9,7 +9,7 @@ export async function deleteStock(
   userId: string,
   stockId: string,
 ): Promise<void> {
-  const response = await api.delete(`/stocks/${userId}/${stockId}`);
+  const response = await api.delete(`/stocks/${userId}/${stockId}/`);
   return response.data;
 }
 
@@ -17,6 +17,7 @@ export async function createStock(
   userId: string,
   form: StockFormType,
 ): Promise<StockObjType> {
-  const response = await api.post(`/stocks/${userId}`, form);
+    console.log("Creating stock with userId:", userId, "and form:", form);
+  const response = await api.post(`/stocks/${userId}/`, form);
   return response.data;
 }

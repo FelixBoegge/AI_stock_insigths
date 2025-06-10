@@ -225,6 +225,13 @@ const Navbar = ({ notificationCount = 0 }: NavbarProps) => {
                         <span>Profiles</span>
                       </Link>
                       <Link
+                        href="/stocks"
+                        className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
+                      >
+                        <User size={20} />
+                        <span>Favourite Stocks</span>
+                      </Link>
+                      <Link
                         href="/notifications"
                         className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
                       >

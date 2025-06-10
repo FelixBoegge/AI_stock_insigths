@@ -22,6 +22,7 @@ import { useStock } from "@/hooks/data/use-stocks";
 import { useDeleteStock } from "@/hooks/data/use-delete-stock";
 import { useCreateStock } from "@/hooks/data/use-create-stocks";
 import { StockForm } from "./stock-form";
+import { DialogTitle } from "@radix-ui/react-dialog";
 
 export function StockManager() {
   const { data } = useSession();
@@ -57,8 +58,8 @@ export function StockManager() {
   };
 
   const handleFormSubmit = (values: z.infer<typeof stockFormSchema>) => {
-    if (values.stock_name && values.stock_short_name) {
-      createStock({ userId: values.user, form: values });
+    if (values.name && values.short_version) {
+      createStock({ userId: values.user_id, form: values });
       if (!createError) {
         toast({
           title: "Stock added",
@@ -73,7 +74,7 @@ export function StockManager() {
       }
     }
   };
-  if (stocks)
+  if (!stocks) return <div>Loading...</div>;
     return (
       <>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -89,7 +90,7 @@ export function StockManager() {
               >
                 <StockCard
                   stock={stock}
-                  onDelete={handleDeleteStock}
+                  onDelete={() => handleDeleteStock(userId, stock.id)}
                 />
               </motion.div>
             ))}
@@ -101,32 +102,37 @@ export function StockManager() {
         <StockForm
           open={isFormOpen}
           onOpenChange={setIsFormOpen}
-          user={userId}
+          user_id={userId}
           onSubmit={handleFormSubmit}
         />
 
         <AlertDialog
-          open={!!deleteStockId}
-          onOpenChange={(open: boolean) => !open && setDeleteStockId(null)}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will permanently remove the stock from you favourites. This action cannot be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={confirmDelete}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              >
-                Delete
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
+            open={!!deleteStockId}
+            onOpenChange={(open: boolean) => {
+                if (!open) setDeleteStockId(null);
+            }}
+            >
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <AlertDialogTitle className="text-lg font-semibold">
+                    Remove Stock
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                    Are you sure? This will permanently remove the stock from your favourites. This action cannot be undone.
+                </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                    onClick={confirmDelete}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                    Delete
+                </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
         </AlertDialog>
+
       </>
     );
 }

@@ -38,14 +38,14 @@ export function StockCard({ stock, onDelete }: StockCardProps) {
               />
               <div>
                 <CardTitle className="text-lg">
-                  {stock.name} ({stock.shortName})
+                  {stock.name} ({stock.short_version})
                 </CardTitle>
               </div>
             </div>
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => onDelete(stock.userId, stock.id)}
+              onClick={() => onDelete(stock.user_id, stock.id)}
               className="h-8 w-8 rounded-full opacity-70 hover:bg-destructive/10 hover:text-destructive hover:opacity-100"
             >
               <X className="h-4 w-4" />

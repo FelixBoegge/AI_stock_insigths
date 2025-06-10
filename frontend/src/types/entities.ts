@@ -294,7 +294,7 @@ export type ProfileFormValues = {
 
 export type StockObjType = {
   id: string;
-  userId: string;
+  user_id: string;
   name: string;
-  shortName: string;
+  short_version: string;
 };
