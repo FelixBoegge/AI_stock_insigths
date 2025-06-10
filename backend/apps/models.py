@@ -125,3 +125,14 @@ class ChatMessage(models.Model):
 
     def __str__(self):
         return f"{self.timestamp} {self.role}: {self.content}"
+
+
+class Stock(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="stocks")
+    name = models.CharField(max_length=100)
+    short_version = models.CharField(max_length=10)
+
+    def __str__(self):
+        return f"{self.name} ({self.short_version})"

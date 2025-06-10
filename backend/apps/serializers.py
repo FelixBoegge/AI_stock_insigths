@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth.hashers import make_password
 
-from .models import Profile, User, ProfileCompanyPreference, ChatMessage, ChatSession
+from .models import Profile, Stock, User, ProfileCompanyPreference, ChatMessage, ChatSession
 
 
 class ChatbotQuerySerializer(serializers.Serializer):
@@ -75,3 +75,15 @@ class ChatSessionSerializer(serializers.ModelSerializer):
         fields = ['id', 'profile', 'user', 'created_at', 'updated_at']
         read_only_fields = ['id', 'profile',
                             'user', 'created_at', 'updated_at']
+
+
+class StockSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Stock
+        fields = ['id', 'user', 'name', 'short_version']
+        read_only_fields = ['id', 'user']
+        extra_kwargs = {
+            'user': {'required': True, 'allow_null': False},
+            'name': {'required': True, 'allow_blank': False},
+            'short_version': {'required': True, 'allow_blank': False},
+        }

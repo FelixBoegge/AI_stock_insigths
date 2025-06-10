@@ -15,7 +15,7 @@ import { Clock, Globe, TrendingUp, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { ProfileObjType } from "@/types/entites";
+import { ProfileObjType } from "@/types/entities";
 import { Identicon } from "../ui/identicon";
 
 interface ProfileCardProps {

@@ -9,7 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import api from "@/api/axios";
 import { notFound } from "next/navigation";
-import { CompanyInfo, NewsType } from "@/types/entites";
+import { CompanyInfo, NewsType } from "@/types/entities";
 import { StringLiteralUnion } from "shiki";
 import Link from "next/link";
 import {
@@ -197,13 +197,13 @@ export default async function StockOverviewPage({
                 <span>52 Week Range:</span> <span className="font-bold">{stock.fiftyTwoWeekRange ?? "N/A"}</span>
                 </div>
                 <div>
-                <span>Volume:</span> <span className="font-bold">{typeof stock.volume === "number" ? stock.volume.toFixed(2) : "N/A"}</span>
+                <span>Volume:</span> <span className="font-bold">{typeof stock.volume === "number" ? stock.volume.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "N/A"}</span>
                 </div>
                 <div>
-                <span>Avg Volume:</span> <span className="font-bold">{typeof stock.averageVolume === "number" ? stock.averageVolume.toFixed(2) : "N/A"}</span>
+                <span>Avg Volume:</span> <span className="font-bold">{typeof stock.averageVolume === "number" ? stock.averageVolume.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "N/A"}</span>
                 </div>
                 <div>
-                <span>Market Cap:</span> <span className="font-bold">{typeof stock.marketCap === "number" ? stock.marketCap.toFixed(2) : "N/A"}</span>
+                <span>Market Cap:</span> <span className="font-bold">{typeof stock.marketCap === "number" ? stock.marketCap.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "N/A"}</span>
                 </div>
                 <div>
                 <span>PE Ratio:</span> <span className="font-bold">{typeof stock.trailingPE === "number" ? stock.trailingPE.toFixed(2) : "N/A"}</span>

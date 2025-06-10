@@ -16,7 +16,7 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
-import { ProfileObjType } from "@/types/entites";
+import { ProfileObjType } from "@/types/entities";
 import { z } from "zod";
 import { profileFormSchema } from "@/schemas";
 import { ProfileForm } from "./profile-form";
