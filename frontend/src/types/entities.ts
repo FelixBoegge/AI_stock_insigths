@@ -298,3 +298,12 @@ export type StockObjType = {
   name: string;
   short_version: string;
 };
+
+export type SupportedStockObjType = {
+  symbol: string,
+  name: string,
+  price: number,
+  exchange: string,
+  exchangeShortName: string,
+  type: string
+};
