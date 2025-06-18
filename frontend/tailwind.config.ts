@@ -10,6 +10,8 @@ export default {
   theme: {
   	extend: {
   		colors: {
+            'fdm-green': '#C9FD4E',
+            'fdm-light-gray': '#474747',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

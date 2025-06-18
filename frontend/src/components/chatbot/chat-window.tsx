@@ -26,10 +26,11 @@ export function ChatWindow() {
     isTyping,
     isEmpty,
     isLoadingChat,
+    setProfileId,
   } = useChatbot();
 
   const handleProfileSelect = (profileId: string) => {
-    console.log("Selected profile:", profileId);
+    setProfileId(profileId);
   };
 
   return (

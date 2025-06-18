@@ -183,7 +183,7 @@ export default function Dashboard() {
                   <Card className="relative mb-4 w-full overflow-hidden border-none bg-card transition-shadow hover:bg-muted hover:shadow-lg cursor-pointer" onClick={() => router.push(`/stocks/${stock.short_version.toLowerCase()}`)}>
                     {/* Angled Opaque Logo Background */}
                     <Image
-                      src={`https://cdn.simpleicons.org/${stock.name.split(" ")[0].toLowerCase()}/fff` || `https://cdn.simpleicons.org/${stock.short_version.toLowerCase()}/fff`}
+                      src={`https://cdn.simpleicons.org/${stock.name.split(" ")[0].toLowerCase().endsWith(',') ? stock.name.split(" ")[0].toLowerCase().slice(0, -1) : stock.name.split(" ")[0].toLowerCase()}/fff`}
                       alt={`${stock.short_version} logo`}
                       width={58}
                       height={58}

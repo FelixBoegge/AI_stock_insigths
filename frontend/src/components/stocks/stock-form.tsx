@@ -76,7 +76,10 @@ export function StockForm({ open, user_id, stock, onSubmit, onOpenChange }: Stoc
     // Focus search input when dropdown opens
     useEffect(() => {
         if (open && searchInputRef.current) {
-            searchInputRef.current.focus();
+            const ancestor = searchInputRef.current.closest("[aria-hidden]");
+            if(!ancestor || ancestor.getAttribute("aria-hidden") != "true") {
+                searchInputRef.current.focus();
+            }
         }
     }, [open]);
 
@@ -98,7 +101,7 @@ export function StockForm({ open, user_id, stock, onSubmit, onOpenChange }: Stoc
 
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={onOpenChange} modal={false}>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
                     <DialogTitle>
@@ -121,7 +124,7 @@ export function StockForm({ open, user_id, stock, onSubmit, onOpenChange }: Stoc
                                 placeholder="Search stocks..."
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
-                                className="w-full px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400 transition"
+                                className="w-full px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-fdm-green transition"
                             />
                         </div>
                         <FormField
@@ -142,12 +145,12 @@ export function StockForm({ open, user_id, stock, onSubmit, onOpenChange }: Stoc
                                         >
                                         <Select.Trigger className="
                                             w-full flex items-center justify-between
-                                            border border-green-400
+                                            border
                                             rounded-lg px-3 py-2
                                             shadow-sm
-                                            bg-zinc-700
+                                            bg-fdm-light-gray
                                             text-white
-                                            focus:outline-none focus:ring-2 focus:ring-green-400
+                                            focus:outline-none focus:ring-2 focus:ring-fdm-green
                                             transition
                                             ">
                                             <Select.Value
@@ -155,7 +158,7 @@ export function StockForm({ open, user_id, stock, onSubmit, onOpenChange }: Stoc
                                                 className="text-black"
                                             />
                                             <svg
-                                                className="w-4 h-4 ml-2 text-green-600"
+                                                className="w-4 h-4 ml-2 text-fdm-green"
                                                 fill="none"
                                                 stroke="currentColor"
                                                 viewBox="0 0 24 24"
@@ -163,16 +166,16 @@ export function StockForm({ open, user_id, stock, onSubmit, onOpenChange }: Stoc
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                                             </svg>
                                         </Select.Trigger>
-                                        <Select.Content className="bg-zinc-700 rounded-lg text-white max-h-60 overflow-y-auto">
+                                        <Select.Content className="bg-fdm-light-gray rounded-lg z-50 max-h-14 overflow-y-auto">
                                             {filteredOptions.length === 0 ? (
-                                                <div className="p-3 text-gray-300 text-center">No stocks found</div>
+                                                <div className="p-3 text-center">No stocks found</div>
                                             ) : (
                                                 filteredOptions.map((option) => (
-                                                <Select.Item
+                                                    <Select.Item
                                                     key={option.name}
                                                     value={option.name}
-                                                    className="px-4 py-2 cursor-pointer hover:bg-zinc-600 data-[state=checked]:bg-green-600 data-[highlighted]:bg-zinc-600 rounded transition"
-                                                >
+                                                    className="px-4 py-2 cursor-pointer hover:bg-fdm-light-gray data-[state=checked]:bg-fdm-green data-[highlighted]:bg-fdm-light-gray rounded transition"
+                                                    >
                                                     <Select.ItemText>
                                                     <span className="font-medium">{option.name} - </span>
                                                     <span>{option.short_version}</span>

@@ -35,6 +35,8 @@ type ChatbotState = {
   ) => void;
   stop: () => void;
   changeSession: (sessionId: string | null) => void;
+    profileId: string;
+    setProfileId: (profileId: string) => void;
 };
 
 const ChatbotContext = createContext<ChatbotState | undefined>(undefined);
@@ -52,13 +54,14 @@ export function ChatbotProvider({
 
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   const { data } = useSession();
+  const [profileId, setProfileId] = useState<string>("00000000-0000-0000-0000-000000000001");
   const userId = data?.user.id ?? "";
   const newChatConfig: UseChatOptions = {
     api: "http://localhost:8000/api/chatbot/query/",
     streamProtocol: "text",
     body: {
       user_id: userId,
-      profile_id: "00000000-0000-0000-0000-000000000001",
+      profile_id:  profileId,
     },
     id: "new-chat",
   };
@@ -159,6 +162,8 @@ export function ChatbotProvider({
     handleSubmit,
     stop,
     changeSession,
+    profileId,
+    setProfileId
   };
 
   return (
