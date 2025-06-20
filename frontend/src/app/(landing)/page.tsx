@@ -24,6 +24,11 @@ export default function Home() {
     useChat({
       api: "http://localhost:8000/api/chatbot/query",
       streamProtocol: "text",
+        body: {
+            user_id: "00000000-0000-0000-0000-000000000000", // Use a default user ID
+            profile_id: "00000000-0000-0000-0000-000000000001", // Use a default profile ID 
+        },
+        id: "new-chat", // Use a default session ID
     });
   const lastMessage = messages.at(-1);
   const isEmpty = messages.length === 0;

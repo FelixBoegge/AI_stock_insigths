@@ -29,9 +29,11 @@ export function FullScreenChat() {
     isEmpty,
     isLoadingChat,
     changeSession,
+    setProfileId,
   } = useChatbot();
 
   const handleProfileSelect = (profileId: string) => {
+    setProfileId(profileId);
     console.log("Selected profile:", profileId);
   };
   const { data } = useSession();
