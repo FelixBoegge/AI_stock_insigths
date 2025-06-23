@@ -291,3 +291,19 @@ export type ProfileFormValues = {
   preferences: string;
   stock_types: string;
 };
+
+export type StockObjType = {
+  id: string;
+  user_id: string;
+  name: string;
+  short_version: string;
+};
+
+export type SupportedStockObjType = {
+  symbol: string,
+  name: string,
+  price: number,
+  exchange: string,
+  exchangeShortName: string,
+  type: string
+};

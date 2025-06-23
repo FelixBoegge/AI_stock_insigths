@@ -1,8 +1,15 @@
 # Quick Start
 
+## Prerequisites
+
+- Node.js 18.0.0 or later
+- npm
+- Docker Desktop
+- Python 3.10 or later, with the modules `django` and `secrets`
+
 ## Back-End
 
-1. Clone the repository:
+1. Clone the repository and navigate to the created folder:
 
    ```bash
    git clone https://git.fdmgroup.com/Jacques.Musoni/aisi.git
@@ -16,7 +23,35 @@
    cd backend
    ```
 
-3. Start the backend server using Docker:
+3. Create a file called `.env` (no file extension) in the current folder with the following entries:
+
+```txt
+GROQ_API_KEY=groq_key
+
+DJANGO_SECRET_KEY=your_secret_key
+DATABASE_URL=postgres://postgres:postgres@db:5432/aisi_db
+JWT_SECRET=your_jwt_secret
+DEBUG=True
+```
+
+4. Replace placeholders in `.env` with actual values:
+
+- Replace `groq_key` with a Groq key generated with the [online Groq console](https://console.groq.com/keys).
+- Replace `your_secret_key` with the output of the following command:
+
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+- Replace `your_jwt_secret` with the output of the following command:
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+5. Start Docker Desktop and make sure it is running properly.
+
+6. Start the backend server using Docker:
 
    ```bash
    docker-compose up --build
@@ -24,7 +59,7 @@
 
 ## Front-End
 
-1. Clone the repository:
+1. Clone the repository (unless already done in Back-End section, then only navigate to the Front-End folder):
 
 ```bash
 git clone https://git.fdmgroup.com/Jacques.Musoni/aisi.git
@@ -39,13 +74,21 @@ npm install
 npm i
 ```
 
-3. Set up environment variables:
+3. Create a file called `.env.local` (no file extension) in the current folder with the following entries:
 
-```bash
-cp .env.example .env.local
+```txt
+NEXTAUTH_SECRET=
+NEXTAUTH_URL='http://localhost:3000/api/auth'
+NEXT_PUBLIC_API_URL='http://localhost:8000'
 ```
 
-4. Run the development server:
+4. Run the following command to generate a NextAuth secret and automatically add it to `.env.local`:
+
+```bash
+npx auth secret
+```
+
+5. Run the development server:
 
 ```bash
 npm run dev
@@ -116,32 +159,49 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ```txt
 
-┌── app/                # Next.js App Router structure
-│   ├── (auth)/         # Authentication routes (login, register)
-│   ├── (dashboard)/    # Dashboard pages (protected routes)
+┌── api/				# provides functionality to call backend API
+│   ├── fetchers		# read data in the backend
+│   ├── mutations		# create, update, delete data in the backend
+│   ├── axios.ts		#
+│   └── axiosLocal.ts	#
+│
+├── app/                # Next.js App Router structure
+│   ├── (auth)/			# Authentication routes (login, register)
+│   ├── (dashboard)/	# Dashboard pages (protected routes)
+│   ├── (landing)/		# Landing page
 │   ├── api/            # API routes
-│   └── layout.tsx      # Root layout
+│	├── testchat/		# Test chat
+│	├── layout.tsx      # Root layout
+│   └── not-found.tsx	# "Not Found" page
+│
+├── assets/         	# Assets such as images
 │
 ├── components/         # Reusable components
-│   ├── ui/             # shadcn/ui components
 │   ├── chatbot/        # Chatbot-related components
-│   └── dashboard/      # Dashboard-specific components
+│   ├── profiles/		# Profile-related components
+│   ├── stocks/			# Stocks-related components
+│   ├── ui/             # shadcn/ui components
+│   ├── logo.tsx
+│   ├── logout-button.tsx
+│   ├── nav.tsx
+│   └── protected-route.tsx
+│
+├── constants/         	# Constants defined for the entire project
 │
 ├── hooks/              # Custom React hooks
-│   ├── use-stock-data.ts
-│   ├── use-preferences.ts
-│   └── use-chat.ts
+│   ├── data/			# interaction with backend
+│	├── util/			# frontend functionality only
+│   └── use-toast.ts	# Toast for user notification
 │
 ├── lib/                # Utility functions and shared code
-│   ├── actions/        # Server actions
-│   ├── services/       # External service integrations
-│   ├── utils/          # Helper functions
-│   └── axios.ts        # Axios client
 │
+├── providers/
 │
 ├── schemas/            # schemas for zod
 │
-└── types/              # TypeScript type definitions
+├── types/              # TypeScript type definitions
+│
+└── middleware.ts		# Middleware functionality related to user authentication
 
 ```
 
@@ -257,6 +317,12 @@ const formSchema = z.object({
 
 - Keep API keys in .env.local and never commit them
 
+### Example workflow for implementing a new endpoint from the backend
+
+- Define the entity transmitted in the body in `types/entities.ts`
+- Write a function in `api/fetchers` (for Read operation) or `api/mutations` (for Create, Update, Delete operation)
+- Create a new hook in `hooks/`.
+
 ## Contributing
 
 1. Create a new branch from the frontend branch for each feature/fix:
@@ -355,48 +421,44 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 
 ```txt
 
-┌── backend/               # Root directory
-│   ├── api/               # API endpoints & views
-│   ├── authentication/    # JWT authentication logic
-│   ├── stock_data/        # Stock market data processing
-│   ├── ai_engine/         # AI-based recommendation engine
-│   ├── core/              # Project settings and configurations
-│   ├── database/          # Models and migrations
-│   ├── services/          # External API integrations (e.g., stock market data)
-│   ├── tasks/             # Celery background tasks
-│   ├── tests/             # Unit and integration tests
-│   ├── utils/             # Helper functions and utilities
-│   └── wsgi.py            # WSGI entry point
+┌── apps/					#
+│	├── migrations/			# Database migrations
+│	├── __init.py__
+│	├── admin.py
+│	├── apps.py
+│	├── models.py			# Definition of models
+│	├── serializers.py		# Serializers for JSON from objects
+│	├── urls.py				# Specified URLs for backend endpoints
+│	├── views_*.py			# Provides views relating to the specified functionality
+│	└── views.py
 │
-├── config/                # Django settings and environment variables
+├── backend/
+│	├── apps/
+│	├── __init.py__
+│	├── settings.py
+│	├── swagger.py
+│	├── urls.py
+│	└── wsgi.py
 │
-├── docker/                # Docker-related files
+├── fixtures/				# preset data
 │
-├── docs/                  # Documentation
-│
-├── requirements.txt       # Python dependencies
-└── docker-compose.yml     # Docker Compose configuration
+├── Dockerfile
+├── docker-compose.yml		# Docker Compose configuration
+├── manage.py				# Python dependencies
+├── requirements.txt		# Python dependencies
+└── yfinance_cache.sqlite
 ```
 
 ## TODO: API Endpoints
 
-The backend exposes RESTful API endpoints under `/api/`. Some key endpoints include:
+The backend exposes RESTful API endpoints under `/api/`. Reference `backend/apps/url.py` or Swagger for a full list and usage instructions. The following groups of endpoints exist:
 
-### Authentication
-- `POST /api/auth/register/` - User registration
-- `POST /api/auth/login/` - User login (JWT-based)
-- `POST /api/auth/logout/` - User logout
-
-### Stock Data
-- `GET /api/stocks/` - Fetch stock market data
-- `GET /api/stocks/{ticker}/` - Get stock details by ticker
-
-### AI Insights
-- `POST /api/insights/` - Get AI-driven investment insights based on user preferences
-
-### User Preferences
-- `GET /api/preferences/` - Fetch user investment preferences
-- `PUT /api/preferences/` - Update user preferences
+- Chatbot Endpoints
+- User Profile Endpoints
+- Company Preferences Endpoints
+- User Favourite Stocks Endpoints
+- yfinance Endpoints
+- Chat history Endpoints
 
 ## TODO: Environment Variables
 

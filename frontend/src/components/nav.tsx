@@ -158,6 +158,13 @@ const Navbar = ({ notificationCount = 0 }: NavbarProps) => {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
+                  <Link href="/stocks" className="flex flex-col">
+                    <span className="text-sm text-muted-foreground">
+                      Manage favourite stocks
+                    </span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
                   <LogoutButton
                     className="w-full cursor-pointer justify-start bg-transparent px-2 py-1.5 text-left shadow-none"
                     showConfirmation
@@ -216,6 +223,13 @@ const Navbar = ({ notificationCount = 0 }: NavbarProps) => {
                       >
                         <User size={20} />
                         <span>Profiles</span>
+                      </Link>
+                      <Link
+                        href="/stocks"
+                        className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
+                      >
+                        <User size={20} />
+                        <span>Favourite Stocks</span>
                       </Link>
                       <Link
                         href="/notifications"

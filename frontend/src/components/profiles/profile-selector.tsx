@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Identicon } from "../ui/identicon";
-import { ProfileObjType } from "@/types/entites";
+import { ProfileObjType } from "@/types/entities";
 import { mockProfiles } from "@/lib/mock-data";
 import { useProfiles } from "@/hooks/data/use-profiles";
 import { useSession } from "next-auth/react";

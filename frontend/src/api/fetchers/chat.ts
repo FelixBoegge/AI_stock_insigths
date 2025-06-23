@@ -1,4 +1,4 @@
-import { ChatHistoryObjType, ChatSessionObjType } from "@/types/entites";
+import { ChatHistoryObjType, ChatSessionObjType } from "@/types/entities";
 import api from "../axios";
 
 export async function fetchChatHistory(

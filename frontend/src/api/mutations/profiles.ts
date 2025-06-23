@@ -1,7 +1,7 @@
 import { z } from "zod";
 import api from "../axios";
 import { profileFormSchema } from "@/schemas";
-import { ProfileObjType } from "@/types/entites";
+import { ProfileObjType } from "@/types/entities";
 
 type ProfileFormType = z.infer<typeof profileFormSchema>;
 
