@@ -352,7 +352,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 - **Language:** Python
 - **Database:** TODO: PostgreSQL
 - **API Framework:** Django REST Framework (DRF)
-- **Authentication:** TODO:  JWT (JSON Web Tokens)
+- **Authentication:** JWT (JSON Web Tokens)
 - **Containerization:** Docker & Docker Compose
 
 
@@ -387,7 +387,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
    docker-compose up --build
    ```
 
-4. TODO: The API will be available at:
+4. The API will be available at:
    - `http://localhost:8000/api/`
 
 #### TODO: Running Locally (Without Docker)
@@ -430,7 +430,7 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 │	├── serializers.py		# Serializers for JSON from objects
 │	├── urls.py				# Specified URLs for backend endpoints
 │	├── views_*.py			# Provides views relating to the specified functionality
-│	└── views.py
+│	└── views.py         # View for the actual Chatbot interaction via GROQ API
 │
 ├── backend/
 │	├── apps/
@@ -449,16 +449,41 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 └── yfinance_cache.sqlite
 ```
 
-## TODO: API Endpoints
+## API Endpoints
 
 The backend exposes RESTful API endpoints under `/api/`. Reference `backend/apps/url.py` or Swagger for a full list and usage instructions. The following groups of endpoints exist:
 
 - Chatbot Endpoints
+   - Interaction with the chatbot
+- User Endpoints
+   - Registrations
+   - Login
+   - Logout
+   - Retrieve user
+   - Delete user
+   - Change password
 - User Profile Endpoints
+   - Create profile
+   - Update profile
+   - Delete profile
+   - Retrieve profiles for user
 - Company Preferences Endpoints
+   - Retrieve/ create company preferences
+   - Update/ delete compnay preferences
 - User Favourite Stocks Endpoints
+   - Get favorite stocks for a user
+   - Create favorite stock for a user
+   - Delete a fovorite stock for a user
 - yfinance Endpoints
+   - Retrieve all stock tickers for current Dow Jones stocks
+   - Retrieve details of particular stock
+   - Retrieve latest news realted to particular stock
+   - Retrieve historical price for particular stock
 - Chat history Endpoints
+   - Create chat session
+   - Retrieve all chat sessions for particular user
+   - Delete chat session
+   - Retrieve all messesages related to specific chat session
 
 ## TODO: Environment Variables
 
