@@ -14,6 +14,7 @@ export type ChatSessionObjType = {
   user: string;
   created_at: Date;
   updated_at: Date;
+  title: string;
 };
 
 export type CompanyInfo = {

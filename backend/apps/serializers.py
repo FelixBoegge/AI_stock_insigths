@@ -72,7 +72,7 @@ class ChatMessageSerializer(serializers.ModelSerializer):
 class ChatSessionSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChatSession
-        fields = ['id', 'profile', 'user', 'created_at', 'updated_at']
+        fields = ['id', 'profile', 'user', 'created_at', 'updated_at', 'title']
         read_only_fields = ['id', 'profile',
                             'user', 'created_at', 'updated_at']
 
