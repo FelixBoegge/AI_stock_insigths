@@ -143,10 +143,11 @@ def chatbot_query(request, *args, **kwargs):
         )
     
         # --- Step 1: Try to extract stock ticker from user message using Groq ---
+    print(f"Extract the most relevant stock ticker symbol (e.g., AAPL, TSLA, MSFT) from the following message. Only respond with the ticker symbol (uppercase). If none found, respond with NONE. Keep in mind that our risk appetite is {session.profile.risk_appetite} and we are looking for {session.profile.investment_time_horizon} investments. We are also interested in ESG preferences: {session.profile.esg_preferences} and stock types: {session.profile.stock_types}.")
     extraction_prompt = [
         {
             "role": "system",
-            "content": "Extract the most relevant stock ticker symbol (e.g., AAPL, TSLA, MSFT) from the following message. Only respond with the ticker symbol (uppercase). If none found, respond with NONE."
+            "content": f"Extract the most relevant stock ticker symbol (e.g., AAPL, TSLA, MSFT) from the following message. Only respond with the ticker symbol (uppercase). If none found, respond with NONE. Keep in mind that our risk appetite is {session.profile.risk_appetite} and we are looking for {session.profile.investment_time_horizon} investments. We are also interested in ESG preferences: {session.profile.esg_preferences} and stock types: {session.profile.stock_types}."
         },
         {
             "role": "user",
