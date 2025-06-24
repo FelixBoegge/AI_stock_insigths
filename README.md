@@ -80,6 +80,8 @@ npm i
 NEXTAUTH_SECRET=
 NEXTAUTH_URL='http://localhost:3000/api/auth'
 NEXT_PUBLIC_API_URL='http://localhost:8000'
+FINANCIAL_MODELING_API_KEY=
+FINANCIAL_MODELING_API_URL='https://financialmodelingprep.com/api/v3/stock/list'
 ```
 
 4. Run the following command to generate a NextAuth secret and automatically add it to `.env.local`:
