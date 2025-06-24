@@ -17,6 +17,7 @@ export function ChatHistory() {
   const userId = data?.user.id ?? "";
 
   const { data: sessions, isLoading, isError } = useChatSessions(userId);
+  console.log("Chat sessions data:", sessions, userId);
 
   const renderChatSessions = () => {
     if (isLoading) {
@@ -35,7 +36,7 @@ export function ChatHistory() {
             <ConversationItem
               key={item.id}
               id={item.id}
-              title={`Conversation ${index + 1}`}
+              title={item.title}
               date={item.created_at.toString()}
             />
           ))}

@@ -105,7 +105,6 @@ def chatbot_query(request, *args, **kwargs):
 
 
     # Create new session if session_id is None
-    # TODO: generate session title from first message of new session and save it to the database
     if not session_id:
         user_id = request_data.get("user_id")
         profile_id = request_data.get("profile_id")
@@ -117,11 +116,17 @@ def chatbot_query(request, *args, **kwargs):
     # Get or create session
     session = get_object_or_404(ChatSession, id=session_id)
 
+    if not session.title or session.title == "" or session.title == "New Chat Session":
+        session.title = message_history[0].get("content", "") if message_history else "New Chat Session"
+        print("✅ DEBUG: New session title set:", session.title)
+        session.save()
+
     # Extract just the latest user message
     latest_user_message = None
     for msg in reversed(message_history):
         if msg.get("role") == "user":
             latest_user_message = msg
+            print("✅ DEBUG: Found latest user message:", latest_user_message)
             break
 
     # If no message history or no user message found, fall back to legacy format

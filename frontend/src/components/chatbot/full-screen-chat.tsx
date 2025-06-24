@@ -58,7 +58,7 @@ export function FullScreenChat() {
             <ConversationItem
               key={item.id}
               id={item.id}
-              title={`Conversation ${index + 1}`}
+              title={item.title}
               date={item.created_at.toString()}
             />
           ))}
