@@ -18,36 +18,17 @@
 
 2. Move to Repo/backend
 
-
    ```bash
    cd backend
    ```
 
-3. Create a file called `.env` (no file extension) in the current folder with the following entries:
-
-```txt
-GROQ_API_KEY=groq_key
-
-DJANGO_SECRET_KEY=your_secret_key
-DATABASE_URL=postgres://postgres:postgres@db:5432/aisi_db
-JWT_SECRET=your_jwt_secret
-DEBUG=True
-```
-
-4. Replace placeholders in `.env` with actual values:
-
-- Replace `groq_key` with a Groq key generated with the [online Groq console](https://console.groq.com/keys).
-- Replace `your_secret_key` with the output of the following command:
+3. Run setup.sh to set up a `.env` file for environment variables and automatically generate Django and JWT secrets:
 
 ```bash
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+./setup.sh
 ```
 
-- Replace `your_jwt_secret` with the output of the following command:
-
-```bash
-python -c "import secrets; print(secrets.token_hex(32))"
-```
+4. Manually replace `groq_key` in `.env` with a Groq key generated with the [online Groq console](https://console.groq.com/keys).
 
 5. Start Docker Desktop and make sure it is running properly.
 
@@ -66,31 +47,13 @@ git clone https://git.fdmgroup.com/Jacques.Musoni/aisi.git
 cd aisi/frontend/
 ```
 
-2. Install dependencies:
+2. Run setup.sh to install dependencies, set up a `.env.local` file for environment variables and automatically add a NextAuth secret (when prompted to confirm overwrite, select `y`):
 
 ```bash
-npm install
-# or
-npm i
+./setup.sh
 ```
 
-3. Create a file called `.env.local` (no file extension) in the current folder with the following entries:
-
-```txt
-NEXTAUTH_SECRET=
-NEXTAUTH_URL='http://localhost:3000/api/auth'
-NEXT_PUBLIC_API_URL='http://localhost:8000'
-FINANCIAL_MODELING_API_KEY=
-FINANCIAL_MODELING_API_URL='https://financialmodelingprep.com/api/v3/stock/list'
-```
-
-4. Run the following command to generate a NextAuth secret and automatically add it to `.env.local`:
-
-```bash
-npx auth secret
-```
-
-5. Run the development server:
+3. Run the development server:
 
 ```bash
 npm run dev
@@ -161,39 +124,39 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ```txt
 
-┌── api/				# provides functionality to call backend API
-│   ├── fetchers		# read data in the backend
-│   ├── mutations		# create, update, delete data in the backend
-│   ├── axios.ts		#
-│   └── axiosLocal.ts	#
+┌── api/                # provides functionality to call backend API
+│   ├── fetchers        # read data in the backend
+│   ├── mutations       # create, update, delete data in the backend
+│   ├── axios.ts        #
+│   └── axiosLocal.ts   #
 │
 ├── app/                # Next.js App Router structure
-│   ├── (auth)/			# Authentication routes (login, register)
-│   ├── (dashboard)/	# Dashboard pages (protected routes)
-│   ├── (landing)/		# Landing page
+│   ├── (auth)/         # Authentication routes (login, register)
+│   ├── (dashboard)/    # Dashboard pages (protected routes)
+│   ├── (landing)/      # Landing page
 │   ├── api/            # API routes
-│	├── testchat/		# Test chat
-│	├── layout.tsx      # Root layout
-│   └── not-found.tsx	# "Not Found" page
+│   ├── testchat/       # Test chat
+│   ├── layout.tsx      # Root layout
+│   └── not-found.tsx   # "Not Found" page
 │
-├── assets/         	# Assets such as images
+├── assets/             # Assets such as images
 │
 ├── components/         # Reusable components
 │   ├── chatbot/        # Chatbot-related components
-│   ├── profiles/		# Profile-related components
-│   ├── stocks/			# Stocks-related components
+│   ├── profiles/       # Profile-related components
+│   ├── stocks/         # Stocks-related components
 │   ├── ui/             # shadcn/ui components
 │   ├── logo.tsx
 │   ├── logout-button.tsx
 │   ├── nav.tsx
 │   └── protected-route.tsx
 │
-├── constants/         	# Constants defined for the entire project
+├── constants/          # Constants defined for the entire project
 │
 ├── hooks/              # Custom React hooks
-│   ├── data/			# interaction with backend
-│	├── util/			# frontend functionality only
-│   └── use-toast.ts	# Toast for user notification
+│   ├── data/           # interaction with backend
+│   ├── util/           # frontend functionality only
+│   └── use-toast.ts    # Toast for user notification
 │
 ├── lib/                # Utility functions and shared code
 │
@@ -203,7 +166,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 │
 ├── types/              # TypeScript type definitions
 │
-└── middleware.ts		# Middleware functionality related to user authentication
+└── middleware.ts       # Middleware functionality related to user authentication
 
 ```
 
@@ -423,31 +386,31 @@ This is the backend service for the AI-powered stock insights chatbot. Built usi
 
 ```txt
 
-┌── apps/					#
-│	├── migrations/			# Database migrations
-│	├── __init.py__
-│	├── admin.py
-│	├── apps.py
-│	├── models.py			# Definition of models
-│	├── serializers.py		# Serializers for JSON from objects
-│	├── urls.py				# Specified URLs for backend endpoints
-│	├── views_*.py			# Provides views relating to the specified functionality
-│	└── views.py         # View for the actual Chatbot interaction via GROQ API
+┌── apps/                   #
+│   ├── migrations/         # Database migrations
+│   ├── __init.py__
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py           # Definition of models
+│   ├── serializers.py      # Serializers for JSON from objects
+│   ├── urls.py             # Specified URLs for backend endpoints
+│   ├── views_*.py          # Provides views relating to the specified functionality
+│   └── views.py            # View for the actual Chatbot interaction via GROQ API
 │
 ├── backend/
-│	├── apps/
-│	├── __init.py__
-│	├── settings.py
-│	├── swagger.py
-│	├── urls.py
-│	└── wsgi.py
+│   ├── apps/
+│   ├── __init.py__
+│   ├── settings.py
+│   ├── swagger.py
+│   ├── urls.py
+│   └── wsgi.py
 │
-├── fixtures/				# preset data
+├── fixtures/               # preset data
 │
 ├── Dockerfile
-├── docker-compose.yml		# Docker Compose configuration
-├── manage.py				# Python dependencies
-├── requirements.txt		# Python dependencies
+├── docker-compose.yml      # Docker Compose configuration
+├── manage.py               # Python dependencies
+├── requirements.txt        # Python dependencies
 └── yfinance_cache.sqlite
 ```
 
