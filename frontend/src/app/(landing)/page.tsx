@@ -15,6 +15,8 @@ import {
   MoveDown,
 } from "lucide-react";
 import Link from "next/link";
+import Popup from "./popup";
+import { useState } from "react";
 
 import { useChat } from "@ai-sdk/react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -33,8 +35,10 @@ export default function Home() {
   const lastMessage = messages.at(-1);
   const isEmpty = messages.length === 0;
   const isTyping = lastMessage?.role === "user";
+  const [showPopup, setShowPopup] = useState(true); // Set this to false to prevent popup
 
   return (
+    <>
     <main className="min-h-dvh">
       <section className="relative overflow-hidden bg-gradient-to-b from-background to-secondary/100 px-6 pb-16 pt-24 sm:pt-32">
         <div className="bg-grid-white/10 absolute inset-0" />
@@ -165,5 +169,12 @@ export default function Home() {
         </div>
       </section>
     </main>
+    {showPopup && <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-40"/>}
+    {showPopup && <div className="fixed inset-0 flex justify-center items-center z-50">
+      <div>
+        <Popup onConfirm={() => {setShowPopup(false)}}/>
+      </div>
+    </div>}
+  </>
   );
 }
