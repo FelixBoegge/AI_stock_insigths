@@ -308,3 +308,12 @@ export type SupportedStockObjType = {
   exchangeShortName: string,
   type: string
 };
+
+export type PasswordObject = {
+  old_password: string,
+  new_password: string,
+};
+
+export type SettingsObject = {
+  message: string,
+};
