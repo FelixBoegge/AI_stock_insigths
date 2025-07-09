@@ -24,7 +24,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 export default function Home() {
   const { messages, input, handleInputChange, handleSubmit, stop, append } =
     useChat({
-      api: "http://localhost:8000/api/chatbot/query",
+      api: "http://localhost:8000/api/chatbot/query/",
       streamProtocol: "text",
         body: {
             user_id: "00000000-0000-0000-0000-000000000000", // Use a default user ID
