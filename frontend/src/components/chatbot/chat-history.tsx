@@ -10,14 +10,40 @@ import { Input } from "../ui/input";
 import { useChatSessions } from "@/hooks/data/use-chat-sessions";
 import { Skeleton } from "../ui/skeleton";
 import { useSession } from "next-auth/react";
+import { useState } from "react";
+import { fetchChatHistory } from "@/api/fetchers/chat";
+import { ChatSessionObjType } from "@/types/entities";
 
 export function ChatHistory() {
   const { setShowHistory, showHistory, changeSession } = useChatbot();
   const { data } = useSession();
   const userId = data?.user.id ?? "";
+  const [inputValue, setInputValue] = useState('');
+  let words: string[] = [];
 
   const { data: sessions, isLoading, isError } = useChatSessions(userId);
-  console.log("Chat sessions data:", sessions, userId);
+  const [filteredSessions, setFilteredSessions] = useState<ChatSessionObjType[]>(sessions!);
+
+  const filterSessions = async () => {
+    if (words.length === 1 && words?.[0] === "") {
+      setFilteredSessions(sessions!);
+    } else {
+      setFilteredSessions([]);
+      for (const item of sessions!) {
+        const sessionMessages = await fetchChatHistory(item.id);
+        const entireText = sessionMessages.map(m => m.content).join(' ').toLowerCase();
+        let keep = true;
+        for (const word of words) {
+          if (!entireText.includes(word.toLowerCase())) {
+            keep = false;
+          }
+        }
+        if (keep) {
+          setFilteredSessions(prevSessions => [...prevSessions, item]);
+        }
+      }
+    }
+  }
 
   const renderChatSessions = () => {
     if (isLoading) {
@@ -29,10 +55,11 @@ export function ChatHistory() {
         </div>
       );
     }
-    if (sessions && sessions.length > 0) {
+    if (filteredSessions && filteredSessions.length > 0) {
+      console.log(filteredSessions);
       return (
         <div className="space-y-4 overflow-y-auto">
-          {sessions.map((item, index) => (
+          {filteredSessions.map((item, index) => (
             <ConversationItem
               key={item.id}
               id={item.id}
@@ -44,6 +71,14 @@ export function ChatHistory() {
       );
     }
   };
+
+  const handleKeyDown = async (event: React.KeyboardEvent<HTMLInputElement>) => {
+  if (event.key === "Enter") {
+    words = inputValue.split(" ");
+    await filterSessions();
+    console.log(filteredSessions);
+  }
+  }
 
   return (
     <motion.div
@@ -78,6 +113,8 @@ export function ChatHistory() {
         <Input
           leftIcon={<SearchIcon className="h-5 w-5 text-muted" />}
           placeholder="Search..."
+          onKeyDown={handleKeyDown}
+          onChange={(e) => setInputValue(e.target.value)}
           disabled={sessions?.length === 0 || !sessions || isLoading}
         />
         {renderChatSessions()}
