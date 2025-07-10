@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { useDeleteUser } from "@/hooks/data/use-delete-user";
+import { useChangePassword } from "@/hooks/data/use-change-password";
+import { useRouter } from "next/navigation";
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -14,14 +17,28 @@ export default function SettingsPage() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
+  const { mutate: deleteUser, isError: deleteError } = useDeleteUser();
+  const { mutate: changePassword } = useChangePassword();
+  const router = useRouter();
+  const [showPopup, setShowPopup] = useState(false);
+
   const handleDeleteAccount = () => {
-    // TODO: Replace with real delete logic and confirmation dialog
+    deleteUser();
+    router.push(`/`);
     toast({
       title: "Account deleted",
       description: "Your account has been permanently deleted.",
       variant: "destructive",
     });
   };
+
+  const showPopupTrue = () => {
+    setShowPopup(true)
+  }
+
+  const showPopupFalse = () => {
+    setShowPopup(false)
+  }
 
   const handleChangePassword = async () => {
     if (newPassword !== confirmPassword) {
@@ -34,7 +51,12 @@ export default function SettingsPage() {
     }
 
     try {
-      // TODO: Replace this with actual API call
+      changePassword({
+        form: {
+          old_password: currentPassword,
+          new_password: newPassword,
+        },
+      });
       console.log("Changing password:", {
         currentPassword,
         newPassword,
@@ -59,6 +81,7 @@ export default function SettingsPage() {
   };
 
   return (
+    <div>
     <div className="to-muted text-foreground">
       <div className="container mx-auto px-6 py-12">
         <motion.div
@@ -129,7 +152,7 @@ export default function SettingsPage() {
               </p>
               <Button
                 variant="destructive"
-                onClick={handleDeleteAccount}
+                onClick={showPopupTrue}
                 className="w-full"
               >
                 Delete My Account
@@ -138,6 +161,22 @@ export default function SettingsPage() {
           </Card>
         </motion.div>
       </div>
+    </div>
+    {showPopup && <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-40"/>}
+        {showPopup && <div className="fixed inset-0 flex justify-center items-center z-50">
+          <center>
+                  <div className="flex justify-center items-center w-128 h-64 rounded-2xl overflow-hidden">
+                      <div className="border-2 border-primary bg-black pb-4 rounded-2xl overflow-hidden">
+                          <header className = "flex justify-center bg-primary text-black pt-1 pb-1 text-lg">Delete Account</header>
+          
+                          <div className = "flex justify-center p-4"><center className = "space-y-2"><p>Are you sure?</p></center></div>
+          
+                          <center><Button onClick={handleDeleteAccount}>Confirm</Button></center>
+                          <center><Button onClick={showPopupFalse} variant="destructive">Cancel</Button></center>
+                      </div>
+                  </div>
+                  </center>
+        </div>}
     </div>
   );
 }
